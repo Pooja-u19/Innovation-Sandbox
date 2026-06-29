@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1b2a" />
+    <meta name="description" content="Innovation Sandbox on AWS" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Innovation Sandbox on AWS</title>
+    <script type="module" crossorigin src="/assets/index-DPlrh2RP.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-2974wVC1.css">
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!--
+      AI Lab Builder injection.
+      External script (NOT inline) because the ISB UI's Content Security
+      Policy forbids inline <script> blocks. The CSP allows scripts from
+      'self' (same origin), so we load it from /ai-lab-builder-button.js
+      in the same bucket.
+
+      To remove this feature:
+        1. Delete /ai-lab-builder-button.js from the S3 bucket
+        2. Delete the <script src="..."> line below
+        3. Invalidate /index.html and /ai-lab-builder-button.js in CloudFront
+    -->
+    <script src="/ai-lab-builder-button.js"></script>
+  </body>
+</html>

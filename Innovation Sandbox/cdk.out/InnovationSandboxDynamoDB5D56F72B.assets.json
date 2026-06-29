@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "764891a73c6f5ace3a8dff34fa953289e5a20157a9d4c987334562cfa13d7c6c": {
+      "displayName": "InnovationSandboxDynamoDB5D56F72B Template",
+      "source": {
+        "path": "InnovationSandboxDynamoDB5D56F72B.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-42c5b02d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "764891a73c6f5ace3a8dff34fa953289e5a20157a9d4c987334562cfa13d7c6c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,0 +1,20 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "98a89424e32ec3198ae635fbf6503724e00e6a33f190d5b3939dccd01c99c8f6": {
+      "displayName": "InnovationSandboxNotifications79FEBDC6 Template",
+      "source": {
+        "path": "InnovationSandboxNotifications79FEBDC6.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-b9a7498f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "98a89424e32ec3198ae635fbf6503724e00e6a33f190d5b3939dccd01c99c8f6.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

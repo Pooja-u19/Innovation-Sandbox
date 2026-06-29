@@ -1,0 +1,476 @@
+{
+ "Resources": {
+  "LeaseExpirationRuleA005F5EA": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "Description": "Daily check for expired sandbox leases",
+    "Name": "sandbox-lease-expiration-check",
+    "ScheduleExpression": "cron(0 2 * * ? *)",
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttCleanupHandler8A29ABACArn55854DA0"
+      },
+      "Id": "Target0",
+      "RetryPolicy": {
+       "MaximumRetryAttempts": 2
+      }
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/LeaseExpirationRule/Resource"
+   }
+  },
+  "LeaseExpirationRuleAllowEventRuleInnovationSandboxApiCleanupHandler53F52CE0EC3A4980": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttCleanupHandler8A29ABACArn55854DA0"
+    },
+    "Principal": "events.amazonaws.com",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "LeaseExpirationRuleA005F5EA",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/LeaseExpirationRule/AllowEventRuleInnovationSandboxApiCleanupHandler53F52CE0"
+   }
+  },
+  "BudgetAlertRule354DC8CA": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "Description": "Process budget alerts for sandbox accounts",
+    "EventPattern": {
+     "source": [
+      "aws.budgets"
+     ],
+     "detail-type": [
+      "Budget Threshold Breached"
+     ]
+    },
+    "Name": "sandbox-budget-alert-processing",
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttBudgetAlertHandler0327A2AFArn3A19E3AD"
+      },
+      "Id": "Target0",
+      "RetryPolicy": {
+       "MaximumRetryAttempts": 2
+      }
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/BudgetAlertRule/Resource"
+   }
+  },
+  "BudgetAlertRuleAllowEventRuleInnovationSandboxApiBudgetAlertHandlerE789BEBDD72946DF": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttBudgetAlertHandler0327A2AFArn3A19E3AD"
+    },
+    "Principal": "events.amazonaws.com",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "BudgetAlertRule354DC8CA",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/BudgetAlertRule/AllowEventRuleInnovationSandboxApiBudgetAlertHandlerE789BEBD"
+   }
+  },
+  "LabStatusSyncRule68C2075F": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "Description": "Sync lab EC2 instance status to DynamoDB every minute",
+    "Name": "sandbox-lab-status-sync",
+    "ScheduleExpression": "rate(1 minute)",
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttLabStatusSyncHandlerC8668413Arn1BCA4C5D"
+      },
+      "Id": "Target0",
+      "RetryPolicy": {
+       "MaximumRetryAttempts": 1
+      }
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/LabStatusSyncRule/Resource"
+   }
+  },
+  "LabStatusSyncRuleAllowEventRuleInnovationSandboxApiLabStatusSyncHandlerEF1303DC1EBBFE40": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "InnovationSandboxApi3FE16F84:ExportsOutputFnGetAttLabStatusSyncHandlerC8668413Arn1BCA4C5D"
+    },
+    "Principal": "events.amazonaws.com",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "LabStatusSyncRule68C2075F",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/LabStatusSyncRule/AllowEventRuleInnovationSandboxApiLabStatusSyncHandlerEF1303DC"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yWMQQrCMBBFz+I+GSUIxbUHUOoBJG1GmDaZSmdSFyF3N6Wrx38fngPnbnA5+Z/YMcw20gDlpX6cTVPvghuyCpQ+RzT3D++sJvo0BA9tP3FNJEIL1/1+ZP1mrYaXgDDJeXNX6Fp+EiK7ZlZKCP3BP39OUpN7AAAA"
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/EventBridge/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Outputs": {
+  "LeaseExpirationRuleArn": {
+   "Description": "ARN of the lease expiration check rule",
+   "Value": {
+    "Fn::GetAtt": [
+     "LeaseExpirationRuleA005F5EA",
+     "Arn"
+    ]
+   }
+  },
+  "BudgetAlertRuleArn": {
+   "Description": "ARN of the budget alert processing rule",
+   "Value": {
+    "Fn::GetAtt": [
+     "BudgetAlertRule354DC8CA",
+     "Arn"
+    ]
+   }
+  },
+  "LabStatusSyncRuleArn": {
+   "Description": "ARN of the lab status sync rule",
+   "Value": {
+    "Fn::GetAtt": [
+     "LabStatusSyncRule68C2075F",
+     "Arn"
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

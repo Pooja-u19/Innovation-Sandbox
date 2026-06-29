@@ -1,0 +1,106 @@
+"use strict";
+/**
+ * Sandbox Provisioning Service
+ * Requirements: 1.1, 1.2, 1.3, 1.5
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.calculateLeaseExpiration = calculateLeaseExpiration;
+exports.provisionSandbox = provisionSandbox;
+exports.getDefaultGuardrailPolicyIds = getDefaultGuardrailPolicyIds;
+const crypto_1 = require("crypto");
+const types_1 = require("./types");
+const validation_1 = require("./validation");
+/**
+ * Default guardrail policy IDs applied to all sandbox accounts
+ * These SCPs restrict high-risk services and actions
+ */
+const DEFAULT_GUARDRAIL_POLICY_IDS = [
+    'scp-sandbox-baseline',
+    'scp-deny-high-risk-services',
+    'scp-enforce-region-restrictions'
+];
+/**
+ * Generates a 12-digit AWS account ID placeholder
+ * In production, this would be returned by AWS Organizations CreateAccount API
+ */
+function generateAccountId() {
+    // Generate a random 12-digit number as string
+    const min = 100000000000;
+    const max = 999999999999;
+    return String(Math.floor(Math.random() * (max - min + 1)) + min);
+}
+/**
+ * Calculates the lease expiration date from current time plus duration in days
+ *
+ * @param leaseDurationDays - Number of days for the lease
+ * @param currentTime - Optional current time for testing (defaults to now)
+ * @returns Date representing the lease expiration
+ */
+function calculateLeaseExpiration(leaseDurationDays, currentTime = new Date()) {
+    const expiration = new Date(currentTime);
+    expiration.setDate(expiration.getDate() + leaseDurationDays);
+    return expiration;
+}
+/**
+ * Provisions a new sandbox account.
+ *
+ * Workflow:
+ * 1. Validate request against policies
+ * 2. Generate UUID for sandboxId
+ * 3. Calculate leaseExpirationDate from current time + leaseDurationDays
+ * 4. Set initial status to PENDING
+ * 5. Assign default guardrail policy IDs
+ * 6. Return ProvisionResult with complete SandboxConfiguration
+ *
+ * Requirements: 1.1, 1.2, 1.3, 1.5
+ *
+ * @param request - The provision request containing user and sandbox parameters
+ * @param currentTime - Optional current time for testing (defaults to now)
+ * @returns ProvisioningResult - either success with result or failure with validation errors
+ */
+function provisionSandbox(request, currentTime = new Date()) {
+    // Step 1: Validate request against policies
+    const validation = (0, validation_1.validateProvisionRequest)(request);
+    if (!validation.valid) {
+        return { success: false, validation };
+    }
+    // Step 2: Generate UUID for sandboxId
+    const sandboxId = (0, crypto_1.randomUUID)();
+    // Generate account ID (in production, this comes from AWS Organizations)
+    const accountId = generateAccountId();
+    // Step 3: Calculate leaseExpirationDate
+    const leaseExpirationDate = calculateLeaseExpiration(request.leaseDurationDays, currentTime);
+    // Step 4 & 5: Create configuration with PENDING status and default guardrails
+    const configuration = {
+        sandboxId,
+        accountId,
+        ownerId: request.requesterId,
+        ownerEmail: request.requesterEmail,
+        projectName: request.projectName,
+        budgetLimit: request.budgetLimit,
+        currentSpend: 0,
+        leaseExpirationDate,
+        status: types_1.SandboxStatus.PENDING,
+        guardrailPolicyIds: [...DEFAULT_GUARDRAIL_POLICY_IDS],
+        extensionCount: 0,
+        createdAt: currentTime,
+        updatedAt: currentTime
+    };
+    // Step 6: Return ProvisionResult
+    const result = {
+        sandboxId,
+        accountId,
+        status: types_1.SandboxStatus.PENDING,
+        accessUrl: `https://signin.aws.amazon.com/switchrole?account=${accountId}&roleName=SandboxUser`,
+        configuration
+    };
+    return { success: true, result };
+}
+/**
+ * Gets the default guardrail policy IDs
+ * Useful for testing and configuration
+ */
+function getDefaultGuardrailPolicyIds() {
+    return [...DEFAULT_GUARDRAIL_POLICY_IDS];
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvdmlzaW9uaW5nLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vc3JjL3Byb3Zpc2lvbmluZy50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiO0FBQUE7OztHQUdHOztBQThDSCw0REFPQztBQW1CRCw0Q0FpREM7QUFNRCxvRUFFQztBQS9IRCxtQ0FBb0M7QUFDcEMsbUNBS2lCO0FBQ2pCLDZDQUEwRTtBQUUxRTs7O0dBR0c7QUFDSCxNQUFNLDRCQUE0QixHQUFHO0lBQ25DLHNCQUFzQjtJQUN0Qiw2QkFBNkI7SUFDN0IsaUNBQWlDO0NBQ2xDLENBQUM7QUFTRjs7O0dBR0c7QUFDSCxTQUFTLGlCQUFpQjtJQUN4Qiw4Q0FBOEM7SUFDOUMsTUFBTSxHQUFHLEdBQUcsWUFBWSxDQUFDO0lBQ3pCLE1BQU0sR0FBRyxHQUFHLFlBQVksQ0FBQztJQUN6QixPQUFPLE1BQU0sQ0FBQyxJQUFJLENBQUMsS0FBSyxDQUFDLElBQUksQ0FBQyxNQUFNLEVBQUUsR0FBRyxDQUFDLEdBQUcsR0FBRyxHQUFHLEdBQUcsQ0FBQyxDQUFDLENBQUMsR0FBRyxHQUFHLENBQUMsQ0FBQztBQUNuRSxDQUFDO0FBRUQ7Ozs7OztHQU1HO0FBQ0gsU0FBZ0Isd0JBQXdCLENBQ3RDLGlCQUF5QixFQUN6QixjQUFvQixJQUFJLElBQUksRUFBRTtJQUU5QixNQUFNLFVBQVUsR0FBRyxJQUFJLElBQUksQ0FBQyxXQUFXLENBQUMsQ0FBQztJQUN6QyxVQUFVLENBQUMsT0FBTyxDQUFDLFVBQVUsQ0FBQyxPQUFPLEVBQUUsR0FBRyxpQkFBaUIsQ0FBQyxDQUFDO0lBQzdELE9BQU8sVUFBVSxDQUFDO0FBQ3BCLENBQUM7QUFFRDs7Ozs7Ozs7Ozs7Ozs7OztHQWdCRztBQUNILFNBQWdCLGdCQUFnQixDQUM5QixPQUF5QixFQUN6QixjQUFvQixJQUFJLElBQUksRUFBRTtJQUU5Qiw0Q0FBNEM7SUFDNUMsTUFBTSxVQUFVLEdBQUcsSUFBQSxxQ0FBd0IsRUFBQyxPQUFPLENBQUMsQ0FBQztJQUNyRCxJQUFJLENBQUMsVUFBVSxDQUFDLEtBQUssRUFBRSxDQUFDO1FBQ3RCLE9BQU8sRUFBRSxPQUFPLEVBQUUsS0FBSyxFQUFFLFVBQVUsRUFBRSxDQUFDO0lBQ3hDLENBQUM7SUFFRCxzQ0FBc0M7SUFDdEMsTUFBTSxTQUFTLEdBQUcsSUFBQSxtQkFBVSxHQUFFLENBQUM7SUFFL0IseUVBQXlFO0lBQ3pFLE1BQU0sU0FBUyxHQUFHLGlCQUFpQixFQUFFLENBQUM7SUFFdEMsd0NBQXdDO0lBQ3hDLE1BQU0sbUJBQW1CLEdBQUcsd0JBQXdCLENBQ2xELE9BQU8sQ0FBQyxpQkFBaUIsRUFDekIsV0FBVyxDQUNaLENBQUM7SUFFRiw4RUFBOEU7SUFDOUUsTUFBTSxhQUFhLEdBQXlCO1FBQzFDLFNBQVM7UUFDVCxTQUFTO1FBQ1QsT0FBTyxFQUFFLE9BQU8sQ0FBQyxXQUFXO1FBQzVCLFVBQVUsRUFBRSxPQUFPLENBQUMsY0FBYztRQUNsQyxXQUFXLEVBQUUsT0FBTyxDQUFDLFdBQVc7UUFDaEMsV0FBVyxFQUFFLE9BQU8sQ0FBQyxXQUFXO1FBQ2hDLFlBQVksRUFBRSxDQUFDO1FBQ2YsbUJBQW1CO1FBQ25CLE1BQU0sRUFBRSxxQkFBYSxDQUFDLE9BQU87UUFDN0Isa0JBQWtCLEVBQUUsQ0FBQyxHQUFHLDRCQUE0QixDQUFDO1FBQ3JELGNBQWMsRUFBRSxDQUFDO1FBQ2pCLFNBQVMsRUFBRSxXQUFXO1FBQ3RCLFNBQVMsRUFBRSxXQUFXO0tBQ3ZCLENBQUM7SUFFRixpQ0FBaUM7SUFDakMsTUFBTSxNQUFNLEdBQW9CO1FBQzlCLFNBQVM7UUFDVCxTQUFTO1FBQ1QsTUFBTSxFQUFFLHFCQUFhLENBQUMsT0FBTztRQUM3QixTQUFTLEVBQUUsb0RBQW9ELFNBQVMsdUJBQXVCO1FBQy9GLGFBQWE7S0FDZCxDQUFDO0lBRUYsT0FBTyxFQUFFLE9BQU8sRUFBRSxJQUFJLEVBQUUsTUFBTSxFQUFFLENBQUM7QUFDbkMsQ0FBQztBQUVEOzs7R0FHRztBQUNILFNBQWdCLDRCQUE0QjtJQUMxQyxPQUFPLENBQUMsR0FBRyw0QkFBNEIsQ0FBQyxDQUFDO0FBQzNDLENBQUMiLCJzb3VyY2VzQ29udGVudCI6WyIvKipcbiAqIFNhbmRib3ggUHJvdmlzaW9uaW5nIFNlcnZpY2VcbiAqIFJlcXVpcmVtZW50czogMS4xLCAxLjIsIDEuMywgMS41XG4gKi9cblxuaW1wb3J0IHsgcmFuZG9tVVVJRCB9IGZyb20gJ2NyeXB0byc7XG5pbXBvcnQge1xuICBQcm92aXNpb25SZXF1ZXN0LFxuICBQcm92aXNpb25SZXN1bHQsXG4gIFNhbmRib3hDb25maWd1cmF0aW9uLFxuICBTYW5kYm94U3RhdHVzXG59IGZyb20gJy4vdHlwZXMnO1xuaW1wb3J0IHsgdmFsaWRhdGVQcm92aXNpb25SZXF1ZXN0LCBWYWxpZGF0aW9uUmVzdWx0IH0gZnJvbSAnLi92YWxpZGF0aW9uJztcblxuLyoqXG4gKiBEZWZhdWx0IGd1YXJkcmFpbCBwb2xpY3kgSURzIGFwcGxpZWQgdG8gYWxsIHNhbmRib3ggYWNjb3VudHNcbiAqIFRoZXNlIFNDUHMgcmVzdHJpY3QgaGlnaC1yaXNrIHNlcnZpY2VzIGFuZCBhY3Rpb25zXG4gKi9cbmNvbnN0IERFRkFVTFRfR1VBUkRSQUlMX1BPTElDWV9JRFMgPSBbXG4gICdzY3Atc2FuZGJveC1iYXNlbGluZScsXG4gICdzY3AtZGVueS1oaWdoLXJpc2stc2VydmljZXMnLFxuICAnc2NwLWVuZm9yY2UtcmVnaW9uLXJlc3RyaWN0aW9ucydcbl07XG5cbi8qKlxuICogUmVzdWx0IG9mIGEgcHJvdmlzaW9uaW5nIG9wZXJhdGlvbiAtIGVpdGhlciBzdWNjZXNzIG9yIHZhbGlkYXRpb24gZmFpbHVyZVxuICovXG5leHBvcnQgdHlwZSBQcm92aXNpb25pbmdSZXN1bHQgPVxuICB8IHsgc3VjY2VzczogdHJ1ZTsgcmVzdWx0OiBQcm92aXNpb25SZXN1bHQgfVxuICB8IHsgc3VjY2VzczogZmFsc2U7IHZhbGlkYXRpb246IFZhbGlkYXRpb25SZXN1bHQgfTtcblxuLyoqXG4gKiBHZW5lcmF0ZXMgYSAxMi1kaWdpdCBBV1MgYWNjb3VudCBJRCBwbGFjZWhvbGRlclxuICogSW4gcHJvZHVjdGlvbiwgdGhpcyB3b3VsZCBiZSByZXR1cm5lZCBieSBBV1MgT3JnYW5pemF0aW9ucyBDcmVhdGVBY2NvdW50IEFQSVxuICovXG5mdW5jdGlvbiBnZW5lcmF0ZUFjY291bnRJZCgpOiBzdHJpbmcge1xuICAvLyBHZW5lcmF0ZSBhIHJhbmRvbSAxMi1kaWdpdCBudW1iZXIgYXMgc3RyaW5nXG4gIGNvbnN0IG1pbiA9IDEwMDAwMDAwMDAwMDtcbiAgY29uc3QgbWF4ID0gOTk5OTk5OTk5OTk5O1xuICByZXR1cm4gU3RyaW5nKE1hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIChtYXggLSBtaW4gKyAxKSkgKyBtaW4pO1xufVxuXG4vKipcbiAqIENhbGN1bGF0ZXMgdGhlIGxlYXNlIGV4cGlyYXRpb24gZGF0ZSBmcm9tIGN1cnJlbnQgdGltZSBwbHVzIGR1cmF0aW9uIGluIGRheXNcbiAqIFxuICogQHBhcmFtIGxlYXNlRHVyYXRpb25EYXlzIC0gTnVtYmVyIG9mIGRheXMgZm9yIHRoZSBsZWFzZVxuICogQHBhcmFtIGN1cnJlbnRUaW1lIC0gT3B0aW9uYWwgY3VycmVudCB0aW1lIGZvciB0ZXN0aW5nIChkZWZhdWx0cyB0byBub3cpXG4gKiBAcmV0dXJucyBEYXRlIHJlcHJlc2VudGluZyB0aGUgbGVhc2UgZXhwaXJhdGlvblxuICovXG5leHBvcnQgZnVuY3Rpb24gY2FsY3VsYXRlTGVhc2VFeHBpcmF0aW9uKFxuICBsZWFzZUR1cmF0aW9uRGF5czogbnVtYmVyLFxuICBjdXJyZW50VGltZTogRGF0ZSA9IG5ldyBEYXRlKClcbik6IERhdGUge1xuICBjb25zdCBleHBpcmF0aW9uID0gbmV3IERhdGUoY3VycmVudFRpbWUpO1xuICBleHBpcmF0aW9uLnNldERhdGUoZXhwaXJhdGlvbi5nZXREYXRlKCkgKyBsZWFzZUR1cmF0aW9uRGF5cyk7XG4gIHJldHVybiBleHBpcmF0aW9uO1xufVxuXG4vKipcbiAqIFByb3Zpc2lvbnMgYSBuZXcgc2FuZGJveCBhY2NvdW50LlxuICogXG4gKiBXb3JrZmxvdzpcbiAqIDEuIFZhbGlkYXRlIHJlcXVlc3QgYWdhaW5zdCBwb2xpY2llc1xuICogMi4gR2VuZXJhdGUgVVVJRCBmb3Igc2FuZGJveElkXG4gKiAzLiBDYWxjdWxhdGUgbGVhc2VFeHBpcmF0aW9uRGF0ZSBmcm9tIGN1cnJlbnQgdGltZSArIGxlYXNlRHVyYXRpb25EYXlzXG4gKiA0LiBTZXQgaW5pdGlhbCBzdGF0dXMgdG8gUEVORElOR1xuICogNS4gQXNzaWduIGRlZmF1bHQgZ3VhcmRyYWlsIHBvbGljeSBJRHNcbiAqIDYuIFJldHVybiBQcm92aXNpb25SZXN1bHQgd2l0aCBjb21wbGV0ZSBTYW5kYm94Q29uZmlndXJhdGlvblxuICogXG4gKiBSZXF1aXJlbWVudHM6IDEuMSwgMS4yLCAxLjMsIDEuNVxuICogXG4gKiBAcGFyYW0gcmVxdWVzdCAtIFRoZSBwcm92aXNpb24gcmVxdWVzdCBjb250YWluaW5nIHVzZXIgYW5kIHNhbmRib3ggcGFyYW1ldGVyc1xuICogQHBhcmFtIGN1cnJlbnRUaW1lIC0gT3B0aW9uYWwgY3VycmVudCB0aW1lIGZvciB0ZXN0aW5nIChkZWZhdWx0cyB0byBub3cpXG4gKiBAcmV0dXJucyBQcm92aXNpb25pbmdSZXN1bHQgLSBlaXRoZXIgc3VjY2VzcyB3aXRoIHJlc3VsdCBvciBmYWlsdXJlIHdpdGggdmFsaWRhdGlvbiBlcnJvcnNcbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIHByb3Zpc2lvblNhbmRib3goXG4gIHJlcXVlc3Q6IFByb3Zpc2lvblJlcXVlc3QsXG4gIGN1cnJlbnRUaW1lOiBEYXRlID0gbmV3IERhdGUoKVxuKTogUHJvdmlzaW9uaW5nUmVzdWx0IHtcbiAgLy8gU3RlcCAxOiBWYWxpZGF0ZSByZXF1ZXN0IGFnYWluc3QgcG9saWNpZXNcbiAgY29uc3QgdmFsaWRhdGlvbiA9IHZhbGlkYXRlUHJvdmlzaW9uUmVxdWVzdChyZXF1ZXN0KTtcbiAgaWYgKCF2YWxpZGF0aW9uLnZhbGlkKSB7XG4gICAgcmV0dXJuIHsgc3VjY2VzczogZmFsc2UsIHZhbGlkYXRpb24gfTtcbiAgfVxuXG4gIC8vIFN0ZXAgMjogR2VuZXJhdGUgVVVJRCBmb3Igc2FuZGJveElkXG4gIGNvbnN0IHNhbmRib3hJZCA9IHJhbmRvbVVVSUQoKTtcblxuICAvLyBHZW5lcmF0ZSBhY2NvdW50IElEIChpbiBwcm9kdWN0aW9uLCB0aGlzIGNvbWVzIGZyb20gQVdTIE9yZ2FuaXphdGlvbnMpXG4gIGNvbnN0IGFjY291bnRJZCA9IGdlbmVyYXRlQWNjb3VudElkKCk7XG5cbiAgLy8gU3RlcCAzOiBDYWxjdWxhdGUgbGVhc2VFeHBpcmF0aW9uRGF0ZVxuICBjb25zdCBsZWFzZUV4cGlyYXRpb25EYXRlID0gY2FsY3VsYXRlTGVhc2VFeHBpcmF0aW9uKFxuICAgIHJlcXVlc3QubGVhc2VEdXJhdGlvbkRheXMsXG4gICAgY3VycmVudFRpbWVcbiAgKTtcblxuICAvLyBTdGVwIDQgJiA1OiBDcmVhdGUgY29uZmlndXJhdGlvbiB3aXRoIFBFTkRJTkcgc3RhdHVzIGFuZCBkZWZhdWx0IGd1YXJkcmFpbHNcbiAgY29uc3QgY29uZmlndXJhdGlvbjogU2FuZGJveENvbmZpZ3VyYXRpb24gPSB7XG4gICAgc2FuZGJveElkLFxuICAgIGFjY291bnRJZCxcbiAgICBvd25lcklkOiByZXF1ZXN0LnJlcXVlc3RlcklkLFxuICAgIG93bmVyRW1haWw6IHJlcXVlc3QucmVxdWVzdGVyRW1haWwsXG4gICAgcHJvamVjdE5hbWU6IHJlcXVlc3QucHJvamVjdE5hbWUsXG4gICAgYnVkZ2V0TGltaXQ6IHJlcXVlc3QuYnVkZ2V0TGltaXQsXG4gICAgY3VycmVudFNwZW5kOiAwLFxuICAgIGxlYXNlRXhwaXJhdGlvbkRhdGUsXG4gICAgc3RhdHVzOiBTYW5kYm94U3RhdHVzLlBFTkRJTkcsXG4gICAgZ3VhcmRyYWlsUG9saWN5SWRzOiBbLi4uREVGQVVMVF9HVUFSRFJBSUxfUE9MSUNZX0lEU10sXG4gICAgZXh0ZW5zaW9uQ291bnQ6IDAsXG4gICAgY3JlYXRlZEF0OiBjdXJyZW50VGltZSxcbiAgICB1cGRhdGVkQXQ6IGN1cnJlbnRUaW1lXG4gIH07XG5cbiAgLy8gU3RlcCA2OiBSZXR1cm4gUHJvdmlzaW9uUmVzdWx0XG4gIGNvbnN0IHJlc3VsdDogUHJvdmlzaW9uUmVzdWx0ID0ge1xuICAgIHNhbmRib3hJZCxcbiAgICBhY2NvdW50SWQsXG4gICAgc3RhdHVzOiBTYW5kYm94U3RhdHVzLlBFTkRJTkcsXG4gICAgYWNjZXNzVXJsOiBgaHR0cHM6Ly9zaWduaW4uYXdzLmFtYXpvbi5jb20vc3dpdGNocm9sZT9hY2NvdW50PSR7YWNjb3VudElkfSZyb2xlTmFtZT1TYW5kYm94VXNlcmAsXG4gICAgY29uZmlndXJhdGlvblxuICB9O1xuXG4gIHJldHVybiB7IHN1Y2Nlc3M6IHRydWUsIHJlc3VsdCB9O1xufVxuXG4vKipcbiAqIEdldHMgdGhlIGRlZmF1bHQgZ3VhcmRyYWlsIHBvbGljeSBJRHNcbiAqIFVzZWZ1bCBmb3IgdGVzdGluZyBhbmQgY29uZmlndXJhdGlvblxuICovXG5leHBvcnQgZnVuY3Rpb24gZ2V0RGVmYXVsdEd1YXJkcmFpbFBvbGljeUlkcygpOiBzdHJpbmdbXSB7XG4gIHJldHVybiBbLi4uREVGQVVMVF9HVUFSRFJBSUxfUE9MSUNZX0lEU107XG59XG4iXX0=

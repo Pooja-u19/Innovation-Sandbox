@@ -1,0 +1,231 @@
+# Implementation Plan
+
+- [x] 1. Set up project structure and core types
+  - [x] 1.1 Initialize TypeScript project with CDK
+    - Create package.json with dependencies: aws-cdk-lib, constructs, fast-check, vitest
+    - Configure tsconfig.json for strict mode
+    - Set up vitest.config.ts for unit and property tests
+    - _Requirements: 7.1_
+  - [x] 1.2 Define core domain types and enums
+    - Create SandboxStatus enum (PENDING, ACTIVE, WARNING, SUSPENDED, TERMINATED)
+    - Create SandboxConfiguration interface with all required fields
+    - Create ProvisionRequest and ProvisionResult interfaces
+    - Create CleanupEvent and CleanupResult interfaces
+    - Create BudgetAlert interface
+    - Create SandboxQuery and SandboxInventory interfaces
+    - Create ErrorResponse interface
+    - _Requirements: 1.1, 2.1, 4.1, 6.1, 7.3_
+
+- [x] 2. Implement sandbox configuration serialization
+  - [x] 2.1 Implement JSON serializer for SandboxConfiguration
+    - Create serialize function that converts SandboxConfiguration to JSON string
+    - Ensure all required fields are included in output
+    - Handle Date serialization to ISO 8601 format
+    - _Requirements: 7.1, 7.3, 8.1_
+  - [x] 2.2 Implement JSON deserializer for SandboxConfiguration
+    - Create deserialize function that parses JSON to SandboxConfiguration
+    - Validate all required fields are present
+    - Validate field types match expected types
+    - Return descriptive error on validation failure
+    - _Requirements: 7.2, 7.4, 7.5, 8.2_
+  - [x] 2.3 Write property test for serialization round-trip
+    - **Property 12: Serialization round-trip**
+    - Create SandboxConfiguration generator with valid field constraints
+    - Test that deserialize(serialize(config)) equals original config
+    - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3**
+  - [x] 2.4 Write property test for deserialization validation
+    - **Property 13: Deserialization validation**
+    - Generate JSON with missing or invalid fields
+    - Test that deserialization fails with descriptive error
+    - **Validates: Requirements 7.4, 7.5**
+
+- [x] 3. Implement request validation
+  - [x] 3.1 Implement provision request validator
+    - Create validateProvisionRequest function
+    - Validate requesterId is non-empty string
+    - Validate requesterEmail matches email format
+    - Validate projectName is non-empty and <= 100 chars
+    - Validate budgetLimit is positive integer
+    - Validate leaseDurationDays is positive integer
+    - Return validation result with field-specific errors
+    - _Requirements: 1.4_
+  - [x] 3.2 Write property test for request validation
+    - **Property 2: Request validation rejects invalid requests**
+    - Generate invalid requests (empty fields, negative values, invalid email)
+    - Test that validation returns rejection with error message
+    - **Validates: Requirements 1.4**
+
+- [x] 4. Implement budget evaluation logic
+  - [x] 4.1 Implement budget threshold evaluator
+    - Create evaluateBudget function that takes SandboxConfiguration
+    - Return WARNING when currentSpend >= 80% and < 100% of budgetLimit
+    - Return RESTRICT when currentSpend >= 100% of budgetLimit
+    - Return OK when currentSpend < 80% of budgetLimit
+    - _Requirements: 2.2, 2.3_
+  - [x] 4.2 Write property test for 80% budget threshold
+    - **Property 3: Budget 80% threshold triggers warning**
+    - Generate configurations with spend between 80-99% of budget
+    - Test that evaluateBudget returns WARNING
+    - **Validates: Requirements 2.2**
+  - [x] 4.3 Write property test for 100% budget threshold
+    - **Property 4: Budget 100% threshold triggers restriction**
+    - Generate configurations with spend >= budget
+    - Test that evaluateBudget returns RESTRICT
+    - **Validates: Requirements 2.3**
+
+- [x] 5. Implement lease evaluation logic
+  - [x] 5.1 Implement lease expiration evaluator
+    - Create evaluateLease function that takes SandboxConfiguration and current time
+    - Return CLEANUP_REQUIRED when lease expired and status is ACTIVE
+    - Return REMINDER_REQUIRED when lease within 7 days and status is ACTIVE
+    - Return OK otherwise
+    - _Requirements: 4.1, 4.5_
+  - [x] 5.2 Write property test for expired lease detection
+    - **Property 6: Expired lease triggers cleanup**
+    - Generate configurations with expired leaseExpirationDate and ACTIVE status
+    - Test that evaluateLease returns CLEANUP_REQUIRED
+    - **Validates: Requirements 4.1**
+  - [x] 5.3 Write property test for lease reminder
+    - **Property 7: Lease reminder within 7 days**
+    - Generate configurations with lease expiring within 7 days and ACTIVE status
+    - Test that evaluateLease returns REMINDER_REQUIRED
+    - **Validates: Requirements 4.5**
+
+- [x] 6. Implement lease extension logic
+  - [x] 6.1 Implement lease extension function
+    - Create extendLease function that takes SandboxConfiguration and extension days
+    - Validate extensionCount < maximum allowed (configurable, default 3)
+    - Calculate new leaseExpirationDate = current + extension days
+    - Increment extensionCount
+    - Return updated configuration or rejection
+    - _Requirements: 5.1, 5.2, 5.3_
+  - [x] 6.2 Write property test for lease extension calculation
+    - **Property 8: Lease extension updates expiration correctly**
+    - Generate configurations with valid extension counts and positive extension days
+    - Test that new expiration = old expiration + extension days
+    - Test that extensionCount is incremented
+    - **Validates: Requirements 5.2**
+  - [x] 6.3 Write property test for extension limit
+    - **Property 9: Extension limit enforcement**
+    - Generate configurations with extensionCount >= max allowed
+    - Test that extendLease returns rejection
+    - **Validates: Requirements 5.3**
+
+- [x] 7. Checkpoint - Ensure all tests pass
+  - All 41 tests pass (7 test files)
+
+- [x] 8. Implement sandbox provisioning service
+  - [x] 8.1 Implement sandbox provisioner
+    - Create provisionSandbox function that takes ProvisionRequest
+    - Call validateProvisionRequest first
+    - Generate UUID for sandboxId
+    - Calculate leaseExpirationDate from current time + leaseDurationDays
+    - Set initial status to PENDING
+    - Assign default guardrail policy IDs
+    - Return ProvisionResult with complete SandboxConfiguration
+    - _Requirements: 1.1, 1.2, 1.3, 1.5_
+  - [x] 8.2 Write property test for provisioning completeness
+    - **Property 1: Valid provisioning produces complete sandbox record**
+    - Generate valid ProvisionRequest objects
+    - Test that result contains valid UUID, correct owner, budget, expiration, status, guardrails
+    - **Validates: Requirements 1.1, 1.2, 1.3, 1.5**
+
+- [x] 9. Implement inventory service
+  - [x] 9.1 Implement inventory query and filtering
+    - Create querySandboxes function that takes SandboxQuery
+    - Support filtering by status, ownerId, createdAfter, createdBefore
+    - Return SandboxInventory with matching sandboxes and count
+    - Ensure each sandbox includes all required display fields
+    - _Requirements: 6.1, 6.2, 6.4_
+  - [x] 9.2 Write property test for inventory completeness
+    - **Property 10: Inventory query returns complete records**
+    - Generate set of sandbox configurations
+    - Test that query returns all sandboxes with required fields
+    - **Validates: Requirements 6.1, 6.2**
+  - [x] 9.3 Write property test for inventory filtering
+    - **Property 11: Inventory filtering returns matching records**
+    - Generate sandbox configurations and filter criteria
+    - Test that results contain only and all matching sandboxes
+    - **Validates: Requirements 6.4**
+
+- [x] 10. Implement DynamoDB repository
+  - [x] 10.1 Create DynamoDB table definition with CDK
+    - Define SandboxState table with sandboxId as partition key
+    - Create GSI for ownerId with status as sort key
+    - Create GSI for status with leaseExpirationDate as sort key
+    - Create GSI for accountId
+    - _Requirements: 6.1, 6.3_
+  - [x] 10.2 Implement repository operations
+    - Create saveSandbox function to persist configuration
+    - Create getSandbox function to retrieve by sandboxId
+    - Create updateSandbox function for partial updates
+    - Create querySandboxesByOwner function
+    - Create querySandboxesByStatus function
+    - _Requirements: 2.4, 6.1_
+  - [x] 10.3 Write property test for spend persistence
+    - **Property 5: Spend update persistence**
+    - Use in-memory repository implementation for testing
+    - Test that after update, query returns updated spend
+    - **Validates: Requirements 2.4**
+
+- [x] 11. Implement Lambda handlers
+  - [x] 11.1 Implement provision handler
+    - Create Lambda handler for POST /sandboxes
+    - Parse and validate request body
+    - Call provisionSandbox service
+    - Integrate with AWS Organizations (create account, move to OU)
+    - Configure AWS Budget for the account
+    - Save to DynamoDB
+    - Return ProvisionResult
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1_
+  - [x] 11.2 Implement inventory handler
+    - Create Lambda handler for GET /sandboxes and GET /admin/sandboxes
+    - Parse query parameters for filtering
+    - Call inventory service
+    - Return SandboxInventory
+    - _Requirements: 6.1, 6.2, 6.4_
+  - [x] 11.3 Implement extension handler
+    - Create Lambda handler for POST /sandboxes/{id}/extend
+    - Retrieve sandbox from DynamoDB
+    - Call extendLease service
+    - Update DynamoDB
+    - Return updated configuration
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [x] 11.4 Implement budget alert handler
+    - Create Lambda handler for budget SNS notifications
+    - Parse BudgetAlert from SNS message
+    - Call evaluateBudget service
+    - Update sandbox status if needed
+    - Send notification to owner
+    - _Requirements: 2.2, 2.3, 2.5_
+  - [x] 11.5 Implement cleanup handler
+    - Create Lambda handler for EventBridge scheduled events
+    - Query sandboxes with expired leases
+    - For each expired sandbox, initiate cleanup
+    - Update status to TERMINATED
+    - Send cleanup summary notification
+    - _Requirements: 4.1, 4.2, 4.3, 4.4_
+
+- [x] 12. Implement CDK infrastructure stack
+  - [x] 12.1 Create API Gateway and Lambda integration
+    - Define REST API with all endpoints
+    - Create Lambda functions with appropriate IAM roles
+    - Configure API Gateway integrations
+    - _Requirements: 1.1, 5.1, 6.1_
+  - [x] 12.2 Create EventBridge rules
+    - Create scheduled rule for lease expiration check (daily)
+    - Create rule for budget alert processing
+    - _Requirements: 4.1, 2.2_
+  - [x] 12.3 Create SNS topics for notifications
+    - Create topic for user notifications
+    - Create topic for admin alerts
+    - Configure Lambda subscriptions
+    - _Requirements: 1.5, 2.2, 4.4, 4.5_
+  - [x] 12.4 Create Organizations and SCP resources
+    - Define Sandbox OU
+    - Define Suspended OU
+    - Create baseline SCPs for sandbox accounts
+    - _Requirements: 1.2, 3.1, 4.3_
+
+- [x] 13. Final Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.

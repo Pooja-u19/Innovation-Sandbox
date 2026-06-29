@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '/ZipFile: \\\\|/,/^  AILabBuilderApi:/' \"c:/Users/DELL/Downloads/Innovation Sandbox 2 \\(2\\) \\(1\\)/Innovation Sandbox Templates/Innovation Sandbox Templates/InnovationSandbox-AILabBuilder.template\")",
+      "Bash(sed 's/^          //')",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vite *)"
+    ]
+  }
+}

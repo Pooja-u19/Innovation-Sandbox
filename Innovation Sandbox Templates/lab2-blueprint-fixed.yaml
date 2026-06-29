@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lab 2 — DataSync + S3 read + CloudWatch Logs (trust scoped to ISB permission set)"
+
+Parameters:
+  PermissionSetRoleNamePattern:
+    Type: String
+    Default: "*AWSReservedSSO_myisb_IsbUsersPS_*"
+    Description: Substring of the ISB permission-set role allowed to assume the lab role. Used with StringLike on aws:PrincipalArn.
+
+Resources:
+  Lab2Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: Lab2Role
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: sts:AssumeRole
+            Condition:
+              StringLike:
+                "aws:PrincipalArn": !Ref PermissionSetRoleNamePattern
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AWSDataSyncFullAccess
+        - arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+        - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
+
+Outputs:
+  Lab2RoleArn:
+    Description: ARN of the lab role (useful for debugging)
+    Value: !GetAtt Lab2Role.Arn
+  SwitchRoleUrl:
+    Description: One-click switch-role link for students
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=Lab2Role&displayName=Lab2"

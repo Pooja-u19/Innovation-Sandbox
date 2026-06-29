@@ -1,0 +1,819 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Innovation Sandbox - AI Lab Builder. Deploys a Lambda + API Gateway + DynamoDB
+  stack that uses Amazon Bedrock (Claude Haiku) to generate CloudFormation
+  templates from a lab document + natural-language prompt, then deploys the
+  generated stack into this account. Deploy as a sidecar to the official ISB
+  stacks. See AI-Lab-Builder-Guide.md for usage.
+
+Parameters:
+  Namespace:
+    Type: String
+    Default: myisb
+    Description: Namespace prefix (use the same value as your ISB AccountPool stack)
+    AllowedPattern: "^[a-z0-9]{3,12}$"
+    ConstraintDescription: 3-12 lowercase alphanumeric characters
+
+  AllowedRegions:
+    Type: CommaDelimitedList
+    Default: "ap-south-1,us-east-1,us-west-2"
+    Description: Comma-separated regions the AI is allowed to generate resources in. Match your IsbManagedRegions.
+
+  BedrockModelId:
+    Type: String
+    Default: "anthropic.claude-3-haiku-20240307-v1:0"
+    Description: Bedrock foundation model ID for generation
+    AllowedValues:
+      - "anthropic.claude-3-haiku-20240307-v1:0"
+      - "anthropic.claude-3-5-haiku-20241022-v1:0"
+      - "anthropic.claude-3-sonnet-20240229-v1:0"
+
+  ApiThrottleRateLimit:
+    Type: Number
+    Default: 5
+    Description: Steady-state requests per second on the API
+    MinValue: 1
+    MaxValue: 100
+
+  ApiThrottleBurstLimit:
+    Type: Number
+    Default: 10
+    Description: Burst request limit on the API
+    MinValue: 1
+    MaxValue: 200
+
+  CodeS3Bucket:
+    Type: String
+    Description: >
+      S3 bucket containing the Lambda deployment package. The package is too
+      large to be inlined in CloudFormation (>4 KB), so it lives in S3. Build
+      and upload using build-package.ps1 BEFORE deploying this stack.
+    AllowedPattern: "^[a-z0-9.-]{3,63}$"
+
+  CodeS3Key:
+    Type: String
+    Default: "ai-lab-builder.zip"
+    Description: S3 object key of the Lambda deployment package
+    AllowedPattern: "^.+\\.zip$"
+
+  CacheTTLHours:
+    Type: Number
+    Default: 24
+    Description: >
+      How long a generated CloudFormation template stays in the cache. If a
+      second request comes in with the same document+prompt within this
+      window, the cached template is reused (skips the Bedrock call). Set
+      to 0 to disable caching.
+    MinValue: 0
+    MaxValue: 168
+
+  ApiKeyValue:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: >
+      The actual API key VALUE (not the ID). Retrieve from API Gateway -
+      API Keys - myisb-ai-lab-builder-key - Show, then copy. When set, the
+      web form embeds this key in a hidden input so students don't need to
+      enter it. Leave blank on the FIRST deployment (the key is generated
+      then); update the stack later passing this value to enable seamless UX.
+
+Resources:
+
+  # ---------------------------------------------------------------------
+  # DynamoDB table - tracks every generated lab (template, status, etc.)
+  # ---------------------------------------------------------------------
+  AILabsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub "${Namespace}-AILabs"
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: cacheKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      # GSI for the 24h template cache. Lookup is "find any record with
+      # matching cacheKey whose cacheExpiresAt is still in the future".
+      # Sparse index - only records with a cacheKey participate.
+      GlobalSecondaryIndexes:
+        - IndexName: CacheKeyIndex
+          KeySchema:
+            - AttributeName: cacheKey
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      # TTL on cacheExpiresAt (epoch seconds). DynamoDB auto-deletes
+      # records past TTL within ~48h, freeing the cache without manual work.
+      TimeToLiveSpecification:
+        AttributeName: cacheExpiresAt
+        Enabled: true
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AILabBuilder
+
+  # ---------------------------------------------------------------------
+  # CloudWatch log group for the Lambda
+  # ---------------------------------------------------------------------
+  AILabBuilderLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${Namespace}-ai-lab-builder"
+      RetentionInDays: 14
+
+  # ---------------------------------------------------------------------
+  # IAM role for the Lambda
+  #
+  # NOTE on scope: the Lambda is the principal that calls CreateStack,
+  # so CloudFormation will create the AI-generated resources AS this
+  # role. That means this role needs the union of: Bedrock invoke +
+  # CFN management + every service the AI might be asked to create.
+  # We bound that by region (AllowedRegions) and we deny the explicitly
+  # forbidden services. Tighten further before production use.
+  # ---------------------------------------------------------------------
+  AILabBuilderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${Namespace}-ai-lab-builder-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: BedrockAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:aws:bedrock:*::foundation-model/${BedrockModelId}"
+
+        - PolicyName: CloudFormationManagement
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateStack
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:DeleteStack
+                  - cloudformation:ValidateTemplate
+                  - cloudformation:ListStacks
+                Resource: "*"
+
+        - PolicyName: CrossAccountAssume
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Allow assuming any Blueprint's deployer role in any leased
+              # sandbox. Scoped by role name (not account).
+              #   - AILabDeployerRole:    AILabBlueprint (full-mode)
+              #   - AIPermsDeployerRole:  AIPermissionsBlueprint (permissions-only)
+              #   - DualLabDeployerRole:  AIDualBlueprint (full-mode side)
+              #   - DualPermsDeployerRole: AIDualBlueprint (permissions side)
+              - Effect: Allow
+                Action: sts:AssumeRole
+                Resource:
+                  - "arn:aws:iam::*:role/AILabDeployerRole"
+                  - "arn:aws:iam::*:role/AIPermsDeployerRole"
+                  - "arn:aws:iam::*:role/DualLabDeployerRole"
+                  - "arn:aws:iam::*:role/DualPermsDeployerRole"
+
+        - PolicyName: DynamoDBAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Scan
+                  - dynamodb:Query
+                Resource:
+                  - !GetAtt AILabsTable.Arn
+                  - !Sub "${AILabsTable.Arn}/index/*"
+
+        - PolicyName: SandboxResourceProvisioning
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # The Lambda needs to be able to create the resources that
+              # the AI might generate. Region-bound to AllowedRegions to
+              # match the ISB AccountPool SCP.
+              - Sid: AllowSandboxServicesInAllowedRegions
+                Effect: Allow
+                Action:
+                  - ec2:*
+                  - s3:*
+                  - dynamodb:*
+                  - lambda:*
+                  - logs:*
+                  - sns:*
+                  - sqs:*
+                  - apigateway:*
+                  - cloudwatch:*
+                  - events:*
+                  - rds:CreateDBInstance
+                  - rds:DeleteDBInstance
+                  - rds:DescribeDBInstances
+                  - rds:ModifyDBInstance
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: !Ref AllowedRegions
+
+              # IAM, restricted to roles named ailab-* so AI-generated
+              # stacks can create their own scoped service roles without
+              # being able to mint org-wide admin roles.
+              - Sid: ScopedIAMForAILabRoles
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:PassRole
+                  - iam:TagRole
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/ailab-*"
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:instance-profile/ailab-*"
+
+              # Hard deny rails - even if the AI tries to create these,
+              # CloudFormation will fail at the IAM check.
+              # Split into two statements: global services need an
+              # UNCONDITIONAL deny (aws:RequestedRegion is meaningless for
+              # them - was always evaluating to the Lambda's own region,
+              # which would always be in AllowedRegions, so the previous
+              # combined statement was effectively a no-op).
+              - Sid: AlwaysDenyDangerousGlobalActions
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateAccountPasswordPolicy
+                  - iam:DeleteAccountPasswordPolicy
+                  - organizations:*
+                  - account:*
+                Resource: "*"
+
+  # ---------------------------------------------------------------------
+  # Lambda function - inline JS handler (capped at 4096 chars by CFN)
+  # ---------------------------------------------------------------------
+  AILabBuilderFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: AILabBuilderLogGroup
+    Properties:
+      FunctionName: !Sub "${Namespace}-ai-lab-builder"
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Timeout: 60
+      MemorySize: 512
+      Role: !GetAtt AILabBuilderRole.Arn
+      Environment:
+        Variables:
+          MODEL: !Ref BedrockModelId
+          TABLE: !Ref AILabsTable
+          CACHE_INDEX: CacheKeyIndex
+          CACHE_TTL_HOURS: !Ref CacheTTLHours
+          # Full-mode role names (InnovationSandbox-AILabBlueprint.yaml).
+          DEPLOYER_ROLE: AILabDeployerRole
+          ACCESS_ROLE: LabAIRole
+          # Permissions-mode role names (InnovationSandbox-AIPermissionsBlueprint.yaml).
+          # Used by POST /ai-lab/permissions (AI Permissions Sandbox template).
+          PERMS_DEPLOYER_ROLE: AIPermsDeployerRole
+          PERMS_ACCESS_ROLE: LabPermsRole
+          # Fallback role names from the dual blueprint
+          # (InnovationSandbox-AIDualBlueprint.yaml). The Lambda tries the
+          # primary roles first; if they don't exist (AccessDenied / role
+          # missing), it transparently retries with the dual names. Lets
+          # one Lambda serve both single-mode and dual-blueprint sandboxes.
+          DUAL_DEPLOYER_ROLE: DualLabDeployerRole
+          DUAL_ACCESS_ROLE: LabDualAIRole
+          DUAL_PERMS_DEPLOYER_ROLE: DualPermsDeployerRole
+          DUAL_PERMS_ACCESS_ROLE: LabDualPermsRole
+          FORBIDDEN: "IAM::User,IAM::AccessKey,EKS::,ECS::Cluster,RDS::DBCluster,Redshift::,SageMaker::NotebookInstance,EC2::NatGateway,EC2::TransitGateway,DirectConnect::"
+          SYS: !Sub
+            - >-
+              Generate AWS CloudFormation YAML for a student lab.
+              Output ONLY a JSON object: {"template":"<yaml string>","explanation":"<short text>","resourceTypes":["AWS::..."]}.
+              Rules: AWSTemplateFormatVersion "2010-09-09";
+              resources only in regions ${RegionList};
+              FORBIDDEN resource types: IAM::User, IAM::AccessKey, EKS, ECS::Cluster, RDS::DBCluster, Redshift, SageMaker::NotebookInstance, EC2::NatGateway, EC2::TransitGateway, DirectConnect;
+              EC2 instance types must be t3.micro, t3.small, t2.micro, or t2.small only;
+              S3 buckets must set PublicAccessBlockConfiguration with all four properties true;
+              max 15 resources total;
+              tag every resource with AILabId and GeneratedBy=AI;
+              IAM role names must start with ailab-.
+            - RegionList: !Join [",", !Ref AllowedRegions]
+          # Permissions-only mode prompt. Used by POST /ai-lab/permissions
+          # (the "AI Permissions Sandbox" lease template). Asks Bedrock to
+          # return only a list of IAM service prefixes the student needs to
+          # complete the lab manually — no CFN, no deployment.
+          SYS_PERMISSIONS: !Sub
+            - >-
+              Read the following lab document and identify which AWS services
+              the student will need IAM permissions for to complete the lab
+              by building the infrastructure manually in the AWS Console.
+              Output ONLY a JSON object: {"services":["ec2","s3","rds"],"explanation":"<one short paragraph>"}.
+              Each entry must be a valid AWS IAM service prefix in lowercase
+              (e.g. ec2, s3, rds, dynamodb, lambda, sns, sqs, apigateway,
+              elasticloadbalancing, autoscaling, route53, cloudfront,
+              kinesis, firehose, glue, athena, stepfunctions, eventbridge).
+              Do NOT include iam, organizations, account, or sts.
+              Restrict yourself to services available in regions ${RegionList}.
+              Maximum 12 services. Be precise — list only services explicitly
+              required by the lab content plus their direct runtime dependencies.
+            - RegionList: !Join [",", !Ref AllowedRegions]
+      # Lambda code lives in S3 because the v3 handler (with caching) is
+      # too big to fit in CloudFormation's 4096-char inline-code limit.
+      # Build and upload via build-package.ps1 BEFORE deploying this stack.
+      Code:
+        S3Bucket: !Ref CodeS3Bucket
+        S3Key: !Ref CodeS3Key
+
+  # ---------------------------------------------------------------------
+  # API Gateway REST API
+  # ---------------------------------------------------------------------
+  AILabBuilderApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub "${Namespace}-ai-lab-builder-api"
+      Description: "AI Lab Builder REST API"
+      EndpointConfiguration:
+        Types: [REGIONAL]
+      ApiKeySourceType: HEADER
+
+  # ---------------------------------------------------------------------
+  # GET / - serves the HTML form so students can use a browser instead of
+  # curl. MOCK integration returns inline HTML; no S3 or CloudFront needed,
+  # everything lives on the same HTTPS API Gateway origin (zero CORS).
+  # Public (no API key) so the page itself can load; the API calls FROM
+  # the page still require the API key the user types into the form.
+  # ---------------------------------------------------------------------
+  AILabUIRootMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !GetAtt AILabBuilderApi.RootResourceId
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode":200}'
+        IntegrationResponses:
+          - StatusCode: 200
+            ResponseParameters:
+              method.response.header.Content-Type: "'text/html; charset=utf-8'"
+              method.response.header.Cache-Control: "'no-store'"
+            ResponseTemplates:
+              text/html: !Sub |
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                <meta charset="utf-8">
+                <title>AI Lab Builder</title>
+                <meta name="viewport" content="width=device-width,initial-scale=1">
+                <style>
+                body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:0 auto;padding:1em;background:#fafafa;color:#222}
+                h1{color:#0066cc;margin-top:0}
+                label{display:block;margin:12px 0 4px;font-weight:600}
+                input,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-family:inherit;font-size:14px}
+                textarea{font-family:Menlo,Consolas,monospace}
+                button{padding:12px 24px;background:#0066cc;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:16px;margin:1em 8px 0 0}
+                button:hover{background:#0052a3}
+                button:disabled{background:#999;cursor:wait}
+                .out{background:#fff;border:1px solid #ddd;padding:1em;margin-top:1em;border-radius:4px;white-space:pre-wrap;font-family:Menlo,Consolas,monospace;font-size:12px;max-height:400px;overflow:auto}
+                .success{border-left:4px solid #00aa00}
+                .error{border-left:4px solid #cc0000}
+                .card{background:#fff;padding:1em;border-radius:4px;border:1px solid #ddd;margin-bottom:1em}
+                small{color:#666;font-weight:normal}
+                </style>
+                </head>
+                <body>
+                <h1>AI Lab Builder</h1>
+                <p id="intro">Paste your lab document, describe the infrastructure you need, and the AI will deploy CloudFormation directly into your leased sandbox account.</p>
+                <div class="card">
+                <label style="margin-top:0">Mode</label>
+                <label style="font-weight:normal"><input type="radio" name="m" value="full" checked> <b>Full Build</b> &mdash; AI generates a CloudFormation template and deploys the infrastructure for you</label>
+                <label style="font-weight:normal"><input type="radio" name="m" value="policy"> <b>Permissions Only</b> &mdash; AI grants IAM permissions for the services the lab needs; you build the infrastructure manually in the AWS Console</label>
+                </div>
+                <div class="card">
+                <label>API Key <small>(provided by your admin, stored locally in this browser)</small></label>
+                <input id="k" type="password" placeholder="API key">
+                </div>
+                <label>Sandbox Account ID <small>(12 digits, from your ISB lease)</small></label>
+                <input id="a" placeholder="123456789012" pattern="\d{12}">
+                <label>Lab Document <small>(upload a .md or .txt file OR paste below, max 50K chars)</small></label>
+                <input type="file" id="df" accept=".md,.txt,.markdown,text/plain,text/markdown" style="margin-bottom:6px;padding:6px;border:1px dashed #ccc;border-radius:4px;background:#fff;cursor:pointer">
+                <textarea id="d" rows="8" placeholder="Lab Objective: Students will..."></textarea>
+                <label id="pl">What infrastructure do you need?</label>
+                <textarea id="p" rows="3" placeholder="Build the AWS resources required for this lab"></textarea>
+                <label>Lab name <small>(optional)</small></label>
+                <input id="n" placeholder="My Lab">
+                <button id="g" onclick="run()">Generate &amp; Deploy</button>
+                <button onclick="check()">Refresh Status</button>
+                <div id="o" class="out">Fill in the form and click Generate. Lab status will appear here.</div>
+                <script>
+                function el(i){return document.getElementById(i)}
+                function getMode(){var s=document.querySelector('input[name=m]:checked');return s?s.value:'full'}
+                ['k','a'].forEach(function(i){el(i).value=localStorage[i]||'';el(i).onchange=function(){localStorage[i]=el(i).value}});
+                // Embedded API key from CloudFormation parameter ApiKeyValue.
+                // If set, override the input + hide the visible API Key card.
+                var EMBEDDED_KEY = '${ApiKeyValue}';
+                if (EMBEDDED_KEY) {
+                  el('k').value = EMBEDDED_KEY;
+                  var kc = el('k').closest('.card');
+                  if (kc) kc.style.display = 'none';
+                }
+                // ?mode=policy-only on the URL preselects the policy radio.
+                // The button-injection script in the ISB UI uses this param
+                // for the AI Permissions Sandbox lease template.
+                var urlMode = new URLSearchParams(location.search).get('mode');
+                if (urlMode === 'policy-only' || urlMode === 'policy') {
+                  var pr = document.querySelector('input[name=m][value=policy]');
+                  if (pr) pr.checked = true;
+                }
+                // Update UI labels + button text based on the selected mode.
+                function updateModeUI() {
+                  var mode = getMode();
+                  if (mode === 'policy') {
+                    el('intro').textContent = 'Upload your lab document. The AI will identify which AWS services the lab needs and grant your sandbox role IAM permissions for them. You then build the infrastructure manually in the AWS Console.';
+                    el('pl').innerHTML = 'Additional notes <small>(optional &mdash; e.g. "also allow RDS")</small>';
+                    el('p').placeholder = 'Any extra services or constraints not obvious from the document';
+                    el('g').textContent = 'Grant Permissions';
+                  } else {
+                    el('intro').textContent = 'Paste your lab document, describe the infrastructure you need, and the AI will deploy CloudFormation directly into your leased sandbox account.';
+                    el('pl').innerHTML = 'What infrastructure do you need?';
+                    el('p').placeholder = 'Build the AWS resources required for this lab';
+                    el('g').textContent = 'Generate & Deploy';
+                  }
+                }
+                document.querySelectorAll('input[name=m]').forEach(function(r){r.addEventListener('change', updateModeUI)});
+                updateModeUI();
+                // Lab document file upload - reads .md/.txt file into the textarea
+                el('df').addEventListener('change', function(e) {
+                  var file = e.target.files[0];
+                  if (!file) return;
+                  if (file.size > 60000) {
+                    alert('File too large. Maximum ~50K characters.');
+                    e.target.value = '';
+                    return;
+                  }
+                  var reader = new FileReader();
+                  reader.onload = function(ev) {
+                    el('d').value = ev.target.result;
+                  };
+                  reader.onerror = function() {
+                    alert('Could not read file. Try a plain .md or .txt file.');
+                  };
+                  reader.readAsText(file);
+                });
+                var lastId='';
+                var base=location.origin+location.pathname.replace(/\/+$/,'');
+                async function call(path,opts){
+                  var headers={'Content-Type':'application/json','x-api-key':el('k').value};
+                  var o=opts||{};
+                  if(o.headers)Object.assign(headers,o.headers);
+                  var r=await fetch(base+path,{method:o.method||'GET',body:o.body,headers:headers});
+                  return {status:r.status,body:await r.json()};
+                }
+                async function run(){
+                  var mode=getMode();
+                  var o=el('o'),btn=el('g');btn.disabled=true;o.className='out';
+                  o.textContent = mode==='policy'
+                    ? 'Analyzing lab and granting permissions... (~5-15 seconds)'
+                    : 'Generating... (Bedrock + CFN can take 30-60 seconds)';
+                  var body={document:el('d').value,sandboxAccountId:el('a').value};
+                  if(el('p').value)body.prompt=el('p').value;
+                  if(el('n').value)body.name=el('n').value;
+                  // Full mode requires prompt; policy mode does not.
+                  if(mode!=='policy' && !body.prompt){
+                    o.className='out error';o.textContent='Prompt is required for Full Build mode.';btn.disabled=false;return;
+                  }
+                  var endpoint=mode==='policy'?'/ai-lab/permissions':'/ai-lab/generate';
+                  try{
+                    var res=await call(endpoint,{method:'POST',body:JSON.stringify(body)});
+                    o.className='out '+(res.status<400?'success':'error');
+                    o.textContent=JSON.stringify(res.body,null,2);
+                    if(res.body.lab&&res.body.lab.id)lastId=res.body.lab.id;
+                  }catch(e){o.className='out error';o.textContent='Network error: '+e.message}
+                  finally{btn.disabled=false}
+                }
+                async function check(){
+                  if(!lastId){el('o').textContent='Generate a lab first.';return}
+                  el('o').textContent='Checking '+lastId+'...';
+                  try{
+                    var res=await call('/ai-lab/'+encodeURIComponent(lastId));
+                    el('o').className='out '+(res.status<400?'success':'error');
+                    el('o').textContent=JSON.stringify(res.body,null,2);
+                  }catch(e){el('o').className='out error';el('o').textContent='Network error: '+e.message}
+                }
+                </script>
+                </body>
+                </html>
+      MethodResponses:
+        - StatusCode: 200
+          ResponseParameters:
+            method.response.header.Content-Type: true
+            method.response.header.Cache-Control: true
+
+  AILabResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ParentId: !GetAtt AILabBuilderApi.RootResourceId
+      PathPart: ai-lab
+
+  AILabGenerateResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ParentId: !Ref AILabResource
+      PathPart: generate
+
+  # New: /ai-lab/permissions for the AI Permissions Sandbox lease template.
+  # Same Lambda handles it; just a different POST body / different code path.
+  AILabPermissionsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ParentId: !Ref AILabResource
+      PathPart: permissions
+
+  AILabIdResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ParentId: !Ref AILabResource
+      PathPart: "{id}"
+
+  # --- Methods (proxy integration to single Lambda) ---
+  AILabGenerateMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabGenerateResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AILabBuilderFunction.Arn}/invocations"
+
+  AILabGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabIdResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestParameters:
+        method.request.path.id: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AILabBuilderFunction.Arn}/invocations"
+
+  # POST /ai-lab/permissions — policy-only flow (AI Permissions Sandbox)
+  AILabPermissionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabPermissionsResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AILabBuilderFunction.Arn}/invocations"
+
+  # --- CORS preflight (kept so the API can also be called from external
+  #     web pages; the bundled HTML form lives on the same origin and
+  #     doesn't actually need this.)
+  AILabGenerateOptions:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabGenerateResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode":200}'
+        IntegrationResponses:
+          - StatusCode: 200
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+              method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+      MethodResponses:
+        - StatusCode: 200
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  AILabPermissionsOptions:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabPermissionsResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode":200}'
+        IntegrationResponses:
+          - StatusCode: 200
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+              method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+      MethodResponses:
+        - StatusCode: 200
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  AILabIdOptions:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      ResourceId: !Ref AILabIdResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode":200}'
+        IntegrationResponses:
+          - StatusCode: 200
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+      MethodResponses:
+        - StatusCode: 200
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  # ---------------------------------------------------------------------
+  # API Gateway deployment + stage
+  # ---------------------------------------------------------------------
+  AILabBuilderApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - AILabUIRootMethod
+      - AILabGenerateMethod
+      - AILabPermissionsMethod
+      - AILabGetMethod
+      - AILabGenerateOptions
+      - AILabPermissionsOptions
+      - AILabIdOptions
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      # Bump the description string whenever you add new methods - CFN
+      # uses changes to this resource to know when to push a new stage.
+      Description: "Deployment 2 - adds /ai-lab/permissions endpoint"
+
+  AILabBuilderApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref AILabBuilderApi
+      DeploymentId: !Ref AILabBuilderApiDeployment
+      StageName: prod
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: !Ref ApiThrottleRateLimit
+          ThrottlingBurstLimit: !Ref ApiThrottleBurstLimit
+          LoggingLevel: ERROR
+          DataTraceEnabled: false
+          MetricsEnabled: true
+
+  AILabBuilderInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AILabBuilderFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${AILabBuilderApi}/*"
+
+  # ---------------------------------------------------------------------
+  # API Key + Usage Plan (so the API isn't open to the public internet)
+  # ---------------------------------------------------------------------
+  AILabBuilderApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: AILabBuilderApiStage
+    Properties:
+      Name: !Sub "${Namespace}-ai-lab-builder-key"
+      Description: "API key for the AI Lab Builder. Retrieve the value from API Gateway console."
+      Enabled: true
+
+  AILabBuilderUsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    DependsOn: AILabBuilderApiStage
+    Properties:
+      UsagePlanName: !Sub "${Namespace}-ai-lab-builder-plan"
+      Throttle:
+        RateLimit: !Ref ApiThrottleRateLimit
+        BurstLimit: !Ref ApiThrottleBurstLimit
+      Quota:
+        Limit: 1000
+        Period: DAY
+      ApiStages:
+        - ApiId: !Ref AILabBuilderApi
+          Stage: !Ref AILabBuilderApiStage
+
+  AILabBuilderUsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref AILabBuilderApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref AILabBuilderUsagePlan
+
+Outputs:
+  WebUIUrl:
+    Description: "Open this in a browser to use the AI Lab Builder via the bundled HTML form. Same URL as ApiBaseUrl — the form is served from GET /."
+    Value: !Sub "https://${AILabBuilderApi}.execute-api.${AWS::Region}.amazonaws.com/prod/"
+
+  PermissionsModeUrl:
+    Description: "Same WebUI but pre-selects Permissions Only mode. Used by the AI Permissions Sandbox lease template's injected button."
+    Value: !Sub "https://${AILabBuilderApi}.execute-api.${AWS::Region}.amazonaws.com/prod/?mode=policy-only"
+
+  ApiBaseUrl:
+    Description: "Base URL for the AI Lab Builder API. Endpoints: POST /ai-lab/generate, GET /ai-lab/{id}."
+    Value: !Sub "https://${AILabBuilderApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
+  ApiKeyId:
+    Description: "API Key ID. Get the actual key value with the command in GetApiKeyCommand below."
+    Value: !Ref AILabBuilderApiKey
+
+  GetApiKeyCommand:
+    Description: "Run this CLI command to print the API key value (share with students)"
+    Value: !Sub "aws apigateway get-api-key --api-key ${AILabBuilderApiKey} --include-value --region ${AWS::Region} --query value --output text"
+
+  ExampleCurlGenerate:
+    Description: "Example: generate + deploy a lab in one call. sandboxAccountId comes from the AILabBlueprint outputs in the sandbox account."
+    Value: !Sub |
+      curl -X POST https://${AILabBuilderApi}.execute-api.${AWS::Region}.amazonaws.com/prod/ai-lab/generate -H "Content-Type: application/json" -H "x-api-key: <API_KEY>" -d '{"document":"Lab: create an S3 bucket with versioning","prompt":"Build the infrastructure","sandboxAccountId":"<12-digit-sandbox-account-id>"}'
+
+  ExampleCurlStatus:
+    Description: "Example: check the status of a lab. Use the id returned by /generate."
+    Value: !Sub |
+      curl https://${AILabBuilderApi}.execute-api.${AWS::Region}.amazonaws.com/prod/ai-lab/<lab-id> -H "x-api-key: <API_KEY>"
+
+  LambdaRoleArn:
+    Description: "ARN of the Lambda execution role. Put this in the HubAccountId field of InnovationSandbox-AILabBlueprint.yaml."
+    Value: !GetAtt AILabBuilderRole.Arn
+
+  FunctionName:
+    Description: "Lambda function name (for CloudWatch logs)"
+    Value: !Ref AILabBuilderFunction
+
+  LogGroupName:
+    Description: "CloudWatch Log Group for debugging"
+    Value: !Ref AILabBuilderLogGroup
+
+  TableName:
+    Description: "DynamoDB table tracking all generated labs"
+    Value: !Ref AILabsTable

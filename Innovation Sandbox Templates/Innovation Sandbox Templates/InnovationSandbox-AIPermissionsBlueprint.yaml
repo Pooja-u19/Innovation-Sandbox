@@ -1,0 +1,189 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Innovation Sandbox - AI Permissions Sandbox Blueprint. Creates
+  AIPermsDeployerRole (assumed by the Hub Lambda; only manages inline
+  policies on LabPermsRole) and LabPermsRole (student switches into
+  this from IDC, builds infrastructure manually). Sibling of
+  InnovationSandbox-AILabBlueprint.yaml for the policy-only flow.
+
+Parameters:
+  HubAccountId:
+    Type: String
+    Description: >
+      AWS account ID of the Hub account where InnovationSandbox-AILabBuilder
+      is deployed. The deployer role here only trusts that account's Lambda.
+    AllowedPattern: "^\\d{12}$"
+    ConstraintDescription: Must be a 12-digit AWS account ID
+
+  Namespace:
+    Type: String
+    Default: myisb
+    Description: ISB namespace (must match your other ISB stacks)
+    AllowedPattern: "^[a-z0-9]{3,12}$"
+    ConstraintDescription: 3-12 lowercase alphanumeric characters
+
+  PrimaryRegion:
+    Type: String
+    Default: ap-south-1
+    Description: >
+      Region where the IAM roles (AIPermsDeployerRole + LabPermsRole) are
+      actually created. IAM is global so they only need to exist in ONE
+      region. Other regions deploy a tiny placeholder so multi-region
+      StackSet runs succeed instead of failing with "policy already exists".
+
+Conditions:
+  # True only in the region where we actually create the IAM roles.
+  # Other regions get just the RegionMarker placeholder below.
+  CreateRoles: !Equals [!Ref AWS::Region, !Ref PrimaryRegion]
+
+Resources:
+  # Tiny placeholder so non-primary-region stacks aren't empty (CFN requires
+  # at least one resource per stack). One SSM parameter per region, free,
+  # never conflicts. Lets ISB's multi-region StackSet deploy successfully
+  # in every region while the IAM roles only live in PrimaryRegion.
+  RegionMarker:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/isb/ai-permissions-blueprint/${AWS::Region}/marker"
+      Type: String
+      Value: !Sub "Deployed ${Namespace} AI Permissions Blueprint marker. Real roles live in ${PrimaryRegion}."
+      Tags:
+        Namespace: !Ref Namespace
+        Component: AIPermissionsSandbox
+
+  # ---------------------------------------------------------------------
+  # AIPermsDeployerRole - assumed by the Hub Lambda
+  #
+  # Permissions are MUCH narrower than AILabDeployerRole because this
+  # mode never deploys CloudFormation. The Lambda only needs to attach
+  # an inline IAM policy to LabPermsRole. That's it.
+  # ---------------------------------------------------------------------
+  AIPermsDeployerRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: AIPermsDeployerRole
+      Description: !Sub "AI Permissions Sandbox cross-account role. Trusts Hub account ${HubAccountId} (namespace ${Namespace})."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${HubAccountId}:role/${Namespace}-ai-lab-builder-role"
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                # External ID = this sandbox's account ID. Same defense-in-depth
+                # pattern as AILabDeployerRole.
+                sts:ExternalId: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: ManageStudentAccessRolePolicies
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # The ONLY thing this role can do: manage inline policies on
+              # LabPermsRole. No CFN, no EC2, no S3.
+              # The student builds infrastructure themselves via their own
+              # session in LabPermsRole.
+              - Sid: ManageLabPermsPolicies
+                Effect: Allow
+                Action:
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabPermsRole"
+
+              # Hard deny rails - belt-and-suspenders, even if the policy
+              # above somehow widened.
+              - Sid: ExplicitDenyDangerous
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateAccountPasswordPolicy
+                  - iam:DeleteAccountPasswordPolicy
+                  - organizations:*
+                  - account:*
+                Resource: "*"
+
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIPermissionsSandbox
+        - Key: ManagedBy
+          Value: InnovationSandbox
+
+  # ---------------------------------------------------------------------
+  # LabPermsRole - student switches into this from IDC
+  #
+  # Starts EMPTY. The Hub Lambda attaches an inline policy named
+  # "lab-<labId>" containing the service prefixes the AI identified
+  # from the lab document. Student then creates AWS resources manually
+  # in the Console using this role's session.
+  #
+  # Name MUST start with "Lab" because IsbUsersPS / IsbAdminsPS IDC
+  # permission sets restrict sts:AssumeRole to arn:aws:iam::*:role/Lab*.
+  # ---------------------------------------------------------------------
+  LabPermsRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: LabPermsRole
+      Description: !Sub "Student access role for ${Namespace} AI Permissions Sandbox. Switch into this from the AWS console after the AI grants permissions."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Trust the sandbox account root so the IDC permission set
+          # (myisb_IsbUsersPS) can switch into this role. Safe because:
+          # 1. The sandbox is leased to a single student via ISB
+          # 2. The role's PERMISSIONS are still gated per-lab (Option B
+          #    inline policies) plus the ISB SCP + lease budget
+          # 3. Cross-account assume is impossible (trust only this account)
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action: sts:AssumeRole
+      # No managed policies. Policies attached at runtime by the Hub Lambda.
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIPermissionsSandbox
+        - Key: Purpose
+          Value: StudentAccess
+
+Outputs:
+  DeployerRoleArn:
+    Condition: CreateRoles
+    Description: ARN of AIPermsDeployerRole (assumed by the Hub Lambda)
+    Value: !GetAtt AIPermsDeployerRole.Arn
+
+  AccessRoleArn:
+    Condition: CreateRoles
+    Description: ARN of LabPermsRole (the student switches into this)
+    Value: !GetAtt LabPermsRole.Arn
+
+  SwitchRoleUrl:
+    Condition: CreateRoles
+    Description: >
+      One-click switch-role link the student opens in the AWS console
+      after signing in via IDC. After switching, they can build the
+      infrastructure the AI granted them permissions for.
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=LabPermsRole&displayName=AI-Perms"
+
+  SandboxAccountId:
+    Description: >
+      This sandbox's AWS account ID. Pass to /ai-lab/permissions as sandboxAccountId.
+    Value: !Ref AWS::AccountId
+
+  HowToUse:
+    Condition: CreateRoles
+    Description: One-line summary for the student
+    Value: !Sub >-
+      1) Submit doc at the AI Lab Builder URL (Permissions Only mode) with sandboxAccountId=${AWS::AccountId}.
+      2) Sign in to this sandbox via IDC, open the SwitchRoleUrl output above, then build your infrastructure in the console.

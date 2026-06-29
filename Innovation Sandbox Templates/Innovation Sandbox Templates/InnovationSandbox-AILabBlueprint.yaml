@@ -1,0 +1,255 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Innovation Sandbox - AI Lab Deployer Role (per-sandbox Blueprint).
+  Register this template as a Blueprint in ISB and attach it to a Lease
+  Template named e.g. "AI Lab Sandbox". When the lease is approved, ISB
+  auto-deploys this template into the sandbox account. It creates one
+  cross-account IAM role (AILabDeployerRole) that the Hub account's AI
+  Lab Builder Lambda can assume to deploy AI-generated CloudFormation
+  stacks INTO this sandbox.
+  When the lease ends, AWS Nuke wipes this role along with everything
+  else — nothing extra to clean up.
+
+Parameters:
+  HubAccountId:
+    Type: String
+    Description: >
+      AWS account ID of the Hub account where InnovationSandbox-AILabBuilder
+      is deployed. The role created here only trusts that account's AI Lambda.
+    AllowedPattern: "^\\d{12}$"
+    ConstraintDescription: Must be a 12-digit AWS account ID
+
+  Namespace:
+    Type: String
+    Default: myisb
+    Description: ISB namespace (must match your other ISB stacks)
+    AllowedPattern: "^[a-z0-9]{3,12}$"
+    ConstraintDescription: 3-12 lowercase alphanumeric characters
+
+Resources:
+  AILabDeployerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: AILabDeployerRole
+      Description: !Sub "AI Lab Builder cross-account role. Trusts Hub account ${HubAccountId} (namespace ${Namespace})."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${HubAccountId}:role/${Namespace}-ai-lab-builder-role"
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                # External ID = this sandbox's account ID. Even if Hub creds
+                # leak, the attacker still needs to know which account they
+                # are targeting (and can only target one at a time).
+                sts:ExternalId: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: CloudFormationManagement
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateStack
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:DeleteStack
+                  - cloudformation:UpdateStack
+                  - cloudformation:ListStacks
+                  - cloudformation:ValidateTemplate
+                Resource: "*"
+
+        - PolicyName: SandboxServices
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Same service surface the ISB SCP already permits. The SCP
+              # gates region + cost; this role just lets CFN call those APIs.
+              - Sid: AllowSandboxServices
+                Effect: Allow
+                Action:
+                  - ec2:*
+                  - s3:*
+                  - lambda:*
+                  - dynamodb:*
+                  - sns:*
+                  - sqs:*
+                  - cloudwatch:*
+                  - logs:*
+                  - apigateway:*
+                  - events:*
+                  - states:*
+                  - rds:CreateDBInstance
+                  - rds:DeleteDBInstance
+                  - rds:DescribeDBInstances
+                  - rds:ModifyDBInstance
+                  - rds:CreateDBSubnetGroup
+                  - rds:DeleteDBSubnetGroup
+                  - secretsmanager:*
+                  - ssm:*
+                  - kms:CreateKey
+                  - kms:DescribeKey
+                  - kms:ListKeys
+                  - kms:ScheduleKeyDeletion
+                Resource: "*"
+
+        - PolicyName: ScopedIAM
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # IAM, scoped tightly to ailab-* names so AI-generated stacks
+              # can create their own service roles without minting org admins.
+              - Sid: ScopedIAMForAILabResources
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:PassRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:GetInstanceProfile
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/ailab-*"
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:instance-profile/ailab-*"
+
+              # OPTION B: per-lab dynamic permissions.
+              # The Hub Lambda manages inline policies on LabAIRole
+              # to give the student exactly the services their current lab
+              # uses (nothing more). Scoped to ONLY that role.
+              #
+              # NOTE on name: must start with "Lab" because the ISB
+              # IsbUsersPS / IsbAdminsPS IDC permission sets only allow
+              # sts:AssumeRole on arn:aws:iam::*:role/Lab*. The original
+              # "AILabAccessRole" name failed Switch Role with AccessDenied
+              # for that exact reason.
+              - Sid: ManageStudentAccessRolePolicies
+                Effect: Allow
+                Action:
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:GetRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabAIRole"
+
+              # Hard deny rails - even if the AI tries it, IAM will block.
+              - Sid: ExplicitDenyDangerous
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateAccountPasswordPolicy
+                  - iam:DeleteAccountPasswordPolicy
+                  - organizations:*
+                  - account:*
+                  - sts:AssumeRoleWithSAML
+                  - sts:AssumeRoleWithWebIdentity
+                Resource: "*"
+
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AILabBuilder
+        - Key: ManagedBy
+          Value: InnovationSandbox
+
+  # ---------------------------------------------------------------------
+  # Student access role - the student switches into this from the IDC
+  # console to actually see and use the AI-generated infrastructure.
+  #
+  # Why this is needed: the default ISB permission set (myisb_IsbUsersPS)
+  # is intentionally near-empty. Without this role, the student can't
+  # even run ec2:DescribeInstances. Same pattern as Lab1Role / Lab2Role
+  # in the lab*-blueprint-fixed.yaml files.
+  #
+  # Name MUST start with "Lab" - the IsbUsersPS / IsbAdminsPS permission
+  # sets restrict sts:AssumeRole to arn:aws:iam::*:role/Lab*. Names like
+  # "AILabAccessRole" get AccessDenied even with a permissive trust policy.
+  # ---------------------------------------------------------------------
+  LabAIRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: LabAIRole
+      Description: !Sub "Student access role for ${Namespace} AI Lab. Switch into this from the AWS console to use the AI-generated infrastructure."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Allow any IAM principal in THIS sandbox account to assume the
+          # role. Safe because:
+          # 1. The sandbox is leased to a single student via ISB
+          # 2. The only IAM principals in a sandbox are the SSO permission-
+          #    set role (the student) plus the AILabDeployerRole, plus the
+          #    ISB-managed StackSet execution roles - all are intended
+          # 3. The role's *permissions* are still gated per-lab (Option B
+          #    inline policies) plus the ISB SCP + lease budget
+          # 4. Cross-account assume is impossible because the trust only
+          #    references this account
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action: sts:AssumeRole
+      # OPTION B: NO managed policies. The role starts EMPTY.
+      # Per-lab permissions are added by the Hub Lambda after each
+      # /generate call via iam:PutRolePolicy. Each lab gets its own
+      # inline policy named "lab-<labId>" containing exactly the
+      # services that lab's CloudFormation template uses.
+      #
+      # Until a lab is deployed, the student can switch into this role
+      # but can't do anything useful in the console - that's expected
+      # behavior (forces flow through the AI Lab Builder).
+      #
+      # Multiple labs in the same sandbox accumulate independent inline
+      # policies. The student gets the union of all current labs'
+      # permissions.
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AILabBuilder
+        - Key: Purpose
+          Value: StudentAccess
+
+Outputs:
+  DeployerRoleArn:
+    Description: ARN of the AILabDeployerRole (assumed by the Hub Lambda)
+    Value: !GetAtt AILabDeployerRole.Arn
+
+  AccessRoleArn:
+    Description: ARN of LabAIRole (the student switches into this)
+    Value: !GetAtt LabAIRole.Arn
+
+  SwitchRoleUrl:
+    Description: >
+      One-click switch-role link the student opens in the AWS console after
+      signing in via IDC. After switching, they can see and use the
+      AI-generated infrastructure (EC2, S3, CFN stack, etc.).
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=LabAIRole&displayName=AI-Lab"
+
+  SandboxAccountId:
+    Description: >
+      This sandbox's AWS account ID. Pass to /ai-lab/generate as sandboxAccountId.
+    Value: !Ref AWS::AccountId
+
+  HowToUse:
+    Description: One-line summary for the student
+    Value: !Sub >-
+      1) Submit doc + prompt at the AI Lab Builder URL with sandboxAccountId=${AWS::AccountId}.
+      2) Sign in to this sandbox via IDC, then open the SwitchRoleUrl output above.

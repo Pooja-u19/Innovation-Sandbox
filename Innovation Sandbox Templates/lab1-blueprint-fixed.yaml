@@ -1,0 +1,39 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lab 1 — EC2/S3 (IAMFullAccess removed; trust scoped to ISB permission set)"
+
+Parameters:
+  PermissionSetRoleNamePattern:
+    Type: String
+    Default: "*AWSReservedSSO_myisb_IsbUsersPS_*"
+    Description: Substring of the ISB permission-set role allowed to assume the lab role. Used with StringLike on aws:PrincipalArn.
+
+Resources:
+  Lab1Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: Lab1Role
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: sts:AssumeRole
+            Condition:
+              StringLike:
+                "aws:PrincipalArn": !Ref PermissionSetRoleNamePattern
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonEC2FullAccess
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+        - arn:aws:iam::aws:policy/AmazonVPCFullAccess
+        # IAMFullAccess intentionally removed: it lets students self-escalate
+        # to AdministratorAccess and escape every lab boundary. Re-add only as
+        # narrowly-scoped inline actions if a lab's objective IS teaching IAM.
+
+Outputs:
+  Lab1RoleArn:
+    Description: ARN of the lab role (useful for debugging)
+    Value: !GetAtt Lab1Role.Arn
+  SwitchRoleUrl:
+    Description: One-click switch-role link for students
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=Lab1Role&displayName=Lab1"

@@ -1,0 +1,297 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Innovation Sandbox - AI Dual Blueprint. Creates BOTH the full-build roles
+  (DualLabDeployerRole + LabDualAIRole) AND the permissions-only roles
+  (DualPermsDeployerRole + LabDualPermsRole). Role names differ from the
+  standalone Blueprints so the dual one can coexist or replace them
+  without conflict.
+
+Parameters:
+  HubAccountId:
+    Type: String
+    Description: AWS account ID of the Hub account where InnovationSandbox-AILabBuilder is deployed.
+    AllowedPattern: "^\\d{12}$"
+    ConstraintDescription: Must be a 12-digit AWS account ID
+
+  Namespace:
+    Type: String
+    Default: myisb
+    Description: ISB namespace (must match your other ISB stacks)
+    AllowedPattern: "^[a-z0-9]{3,12}$"
+    ConstraintDescription: 3-12 lowercase alphanumeric characters
+
+  PrimaryRegion:
+    Type: String
+    Default: ap-south-1
+    Description: >
+      Region where the IAM roles are actually created. IAM is global so
+      they only need to exist in one region. Other regions deploy just a
+      placeholder so multi-region StackSet runs succeed.
+
+Conditions:
+  CreateRoles: !Equals [!Ref AWS::Region, !Ref PrimaryRegion]
+
+Resources:
+  # Per-region placeholder so non-primary stacks are non-empty.
+  RegionMarker:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/isb/ai-dual-blueprint/${AWS::Region}/marker"
+      Type: String
+      Value: !Sub "Deployed ${Namespace} AI Dual Blueprint marker. Real roles live in ${PrimaryRegion}."
+      Tags:
+        Namespace: !Ref Namespace
+        Component: AIDualBlueprint
+
+  # ===================================================================
+  # FULL BUILD ROLES (mirrors InnovationSandbox-AILabBlueprint.yaml)
+  # ===================================================================
+
+  DualLabDeployerRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: DualLabDeployerRole
+      Description: !Sub "AI Dual Blueprint - full-mode deployer. Trusts Hub account ${HubAccountId}. Renamed from AILabDeployerRole to avoid clash with AILabBlueprint."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${HubAccountId}:role/${Namespace}-ai-lab-builder-role"
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: CloudFormationManagement
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateStack
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:DeleteStack
+                  - cloudformation:UpdateStack
+                  - cloudformation:ListStacks
+                  - cloudformation:ValidateTemplate
+                Resource: "*"
+        - PolicyName: SandboxServices
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: AllowSandboxServices
+                Effect: Allow
+                Action:
+                  - ec2:*
+                  - s3:*
+                  - lambda:*
+                  - dynamodb:*
+                  - sns:*
+                  - sqs:*
+                  - cloudwatch:*
+                  - logs:*
+                  - apigateway:*
+                  - events:*
+                  - states:*
+                  - rds:CreateDBInstance
+                  - rds:DeleteDBInstance
+                  - rds:DescribeDBInstances
+                  - rds:ModifyDBInstance
+                  - rds:CreateDBSubnetGroup
+                  - rds:DeleteDBSubnetGroup
+                  - secretsmanager:*
+                  - ssm:*
+                  - kms:CreateKey
+                  - kms:DescribeKey
+                  - kms:ListKeys
+                  - kms:ScheduleKeyDeletion
+                Resource: "*"
+        - PolicyName: ScopedIAM
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ScopedIAMForAILabResources
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:PassRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:GetInstanceProfile
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/ailab-*"
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:instance-profile/ailab-*"
+              - Sid: ManageStudentAccessRolePolicies
+                Effect: Allow
+                Action:
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:GetRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabDualAIRole"
+              - Sid: ExplicitDenyDangerous
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateAccountPasswordPolicy
+                  - iam:DeleteAccountPasswordPolicy
+                  - organizations:*
+                  - account:*
+                  - sts:AssumeRoleWithSAML
+                  - sts:AssumeRoleWithWebIdentity
+                Resource: "*"
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIDualBlueprint
+
+  LabDualAIRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: LabDualAIRole
+      Description: !Sub "Student access role (Full Build mode, dual blueprint) for ${Namespace}. Renamed from LabAIRole to avoid clash."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action: sts:AssumeRole
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIDualBlueprint
+        - Key: Purpose
+          Value: StudentAccess-FullBuild
+
+  # ===================================================================
+  # PERMISSIONS-ONLY ROLES (mirrors InnovationSandbox-AIPermissionsBlueprint.yaml)
+  # ===================================================================
+
+  DualPermsDeployerRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: DualPermsDeployerRole
+      Description: !Sub "AI Dual Blueprint - permissions-mode deployer. Trusts Hub account ${HubAccountId}. Renamed from AIPermsDeployerRole to avoid clash."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${HubAccountId}:role/${Namespace}-ai-lab-builder-role"
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: ManageStudentAccessRolePolicies
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ManageLabPermsPolicies
+                Effect: Allow
+                Action:
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabDualPermsRole"
+              - Sid: ExplicitDenyDangerous
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateAccountPasswordPolicy
+                  - iam:DeleteAccountPasswordPolicy
+                  - organizations:*
+                  - account:*
+                Resource: "*"
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIDualBlueprint
+
+  LabDualPermsRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      RoleName: LabDualPermsRole
+      Description: !Sub "Student access role (Permissions Only mode, dual blueprint) for ${Namespace}. Renamed from LabPermsRole to avoid clash."
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action: sts:AssumeRole
+      Tags:
+        - Key: Namespace
+          Value: !Ref Namespace
+        - Key: Component
+          Value: AIDualBlueprint
+        - Key: Purpose
+          Value: StudentAccess-PermissionsOnly
+
+Outputs:
+  FullBuildDeployerRoleArn:
+    Condition: CreateRoles
+    Description: ARN of DualLabDeployerRole (Hub Lambda assumes for Full Build mode on dual blueprint)
+    Value: !GetAtt DualLabDeployerRole.Arn
+
+  FullBuildStudentRoleArn:
+    Condition: CreateRoles
+    Description: ARN of LabDualAIRole (student switches into for Full Build mode on dual blueprint)
+    Value: !GetAtt LabDualAIRole.Arn
+
+  PermissionsDeployerRoleArn:
+    Condition: CreateRoles
+    Description: ARN of DualPermsDeployerRole (Hub Lambda assumes for Permissions Only mode on dual blueprint)
+    Value: !GetAtt DualPermsDeployerRole.Arn
+
+  PermissionsStudentRoleArn:
+    Condition: CreateRoles
+    Description: ARN of LabDualPermsRole (student switches into for Permissions Only mode on dual blueprint)
+    Value: !GetAtt LabDualPermsRole.Arn
+
+  FullBuildSwitchUrl:
+    Condition: CreateRoles
+    Description: One-click switch into LabDualAIRole (use after Full Build mode)
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=LabDualAIRole&displayName=AI-Lab"
+
+  PermissionsSwitchUrl:
+    Condition: CreateRoles
+    Description: One-click switch into LabDualPermsRole (use after Permissions Only mode)
+    Value: !Sub "https://signin.aws.amazon.com/switchrole?account=${AWS::AccountId}&roleName=LabDualPermsRole&displayName=AI-Perms"
+
+  SandboxAccountId:
+    Description: This sandbox's account ID. Pass to either /ai-lab/generate or /ai-lab/permissions as sandboxAccountId.
+    Value: !Ref AWS::AccountId

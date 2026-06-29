@@ -1,0 +1,34 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0": {
+      "displayName": "ProvisionHandler/Code",
+      "source": {
+        "path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-cf5a3846": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "a22c650b89fa2f95818afd445c487077cc1718859cbc303f7058e3d610e50016": {
+      "displayName": "InnovationSandboxApi3FE16F84 Template",
+      "source": {
+        "path": "InnovationSandboxApi3FE16F84.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ac9af240": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a22c650b89fa2f95818afd445c487077cc1718859cbc303f7058e3d610e50016.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

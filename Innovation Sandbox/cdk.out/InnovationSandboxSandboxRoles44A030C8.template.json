@@ -1,0 +1,443 @@
+{
+ "Resources": {
+  "SandboxRoleCreatorServiceRole30637E7D": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/SandboxRoles/SandboxRoleCreator/ServiceRole/Resource"
+   }
+  },
+  "SandboxRoleCreatorServiceRoleDefaultPolicyF5219C75": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:TagRole",
+        "iam:GetRole"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:aws:iam::",
+          {
+           "Ref": "AWS::AccountId"
+          },
+          ":role/SandboxRole-*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "SandboxRoleCreatorServiceRoleDefaultPolicyF5219C75",
+    "Roles": [
+     {
+      "Ref": "SandboxRoleCreatorServiceRole30637E7D"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/SandboxRoles/SandboxRoleCreator/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "SandboxRoleCreator0F3F6A14": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\nconst { IAMClient, CreateRoleCommand, PutRolePolicyCommand, DeleteRoleCommand, DeleteRolePolicyCommand } = require('@aws-sdk/client-iam');\nconst iam = new IAMClient({});\n\nconst SANDBOX_POLICY = {\n  Version: '2012-10-17',\n  Statement: [\n    {\n      Sid: 'AllowCommonServices',\n      Effect: 'Allow',\n      Action: [\n        'ec2:*',\n        's3:*',\n        'lambda:*',\n        'dynamodb:*',\n        'rds:*',\n        'sns:*',\n        'sqs:*',\n        'cloudwatch:*',\n        'logs:*',\n        'apigateway:*',\n        'cloudformation:*',\n        'iam:Get*',\n        'iam:List*',\n        'iam:PassRole',\n        'sts:GetCallerIdentity',\n      ],\n      Resource: '*',\n    },\n    {\n      Sid: 'DenyHighRiskActions',\n      Effect: 'Deny',\n      Action: [\n        'organizations:*',\n        'account:*',\n        'iam:CreateUser',\n        'iam:DeleteUser',\n        'iam:CreateAccessKey',\n        'iam:UpdateAccountPasswordPolicy',\n        'iam:DeleteAccountPasswordPolicy',\n        'ec2:*Reserved*',\n        'ec2:*Spot*',\n        'rds:Purchase*',\n        'savingsplans:*',\n      ],\n      Resource: '*',\n    },\n    {\n      Sid: 'RestrictRegions',\n      Effect: 'Deny',\n      Action: '*',\n      Resource: '*',\n      Condition: {\n        StringNotEquals: {\n          'aws:RequestedRegion': ['ap-south-1', 'us-east-1']\n        }\n      }\n    }\n  ]\n};\n\nexports.handler = async (event) => {\n  console.log('Event:', JSON.stringify(event, null, 2));\n  \n  const { action, sandboxId, ownerEmail } = event;\n  const roleName = 'SandboxRole-' + sandboxId.substring(0, 8);\n  const accountId = process.env.AWS_ACCOUNT_ID || event.accountId;\n  \n  try {\n    if (action === 'CREATE') {\n      // Create the sandbox role\n      const trustPolicy = {\n        Version: '2012-10-17',\n        Statement: [{\n          Effect: 'Allow',\n          Principal: {\n            AWS: 'arn:aws:iam::' + accountId + ':root'\n          },\n          Action: 'sts:AssumeRole',\n          Condition: {\n            StringEquals: {\n              'sts:ExternalId': sandboxId\n            }\n          }\n        }]\n      };\n      \n      await iam.send(new CreateRoleCommand({\n        RoleName: roleName,\n        AssumeRolePolicyDocument: JSON.stringify(trustPolicy),\n        Description: 'Sandbox role for ' + ownerEmail,\n        Tags: [\n          { Key: 'SandboxId', Value: sandboxId },\n          { Key: 'Owner', Value: ownerEmail },\n          { Key: 'ManagedBy', Value: 'InnovationSandbox' }\n        ],\n        MaxSessionDuration: 43200 // 12 hours\n      }));\n      \n      // Attach the sandbox policy\n      await iam.send(new PutRolePolicyCommand({\n        RoleName: roleName,\n        PolicyName: 'SandboxPermissions',\n        PolicyDocument: JSON.stringify(SANDBOX_POLICY)\n      }));\n      \n      const roleArn = 'arn:aws:iam::' + accountId + ':role/' + roleName;\n      const consoleUrl = 'https://signin.aws.amazon.com/switchrole?account=' + accountId + '&roleName=' + roleName + '&displayName=Sandbox-' + sandboxId.substring(0,8);\n      \n      return {\n        success: true,\n        roleArn,\n        roleName,\n        consoleUrl,\n        externalId: sandboxId\n      };\n      \n    } else if (action === 'DELETE') {\n      // Delete the sandbox role\n      try {\n        await iam.send(new DeleteRolePolicyCommand({\n          RoleName: roleName,\n          PolicyName: 'SandboxPermissions'\n        }));\n      } catch (e) { console.log('Policy already deleted or not found'); }\n      \n      try {\n        await iam.send(new DeleteRoleCommand({ RoleName: roleName }));\n      } catch (e) { console.log('Role already deleted or not found'); }\n      \n      return { success: true, deleted: roleName };\n    }\n    \n    return { success: false, error: 'Unknown action' };\n    \n  } catch (error) {\n    console.error('Error:', error);\n    return { success: false, error: error.message };\n  }\n};\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "AWS_ACCOUNT_ID": {
+       "Ref": "AWS::AccountId"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SandboxRoleCreatorServiceRole30637E7D",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 60
+   },
+   "DependsOn": [
+    "SandboxRoleCreatorServiceRoleDefaultPolicyF5219C75",
+    "SandboxRoleCreatorServiceRole30637E7D"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/SandboxRoles/SandboxRoleCreator/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/zWN3QoCIRCFn6V7nUKC6DrotnAfIFw1mF0dYx2LEN+9/aGr852PA0eBUmc47MwnS+tGGbCH2rGxo5jVowYTe2egXgtZxkTi8qQ/N4EmQtUp+EWveU8B7XepG7UmtM+pTHbd3Aq/CjdByXkY8v6tjnCa74eMKKdCjNGD3vIHHSSvm5sAAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/SandboxRoles/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Outputs": {
+  "RoleCreatorArn": {
+   "Description": "ARN of the Sandbox Role Creator Lambda",
+   "Value": {
+    "Fn::GetAtt": [
+     "SandboxRoleCreator0F3F6A14",
+     "Arn"
+    ]
+   }
+  },
+  "ExportsOutputFnGetAttSandboxRoleCreator0F3F6A14ArnCC084111": {
+   "Value": {
+    "Fn::GetAtt": [
+     "SandboxRoleCreator0F3F6A14",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "InnovationSandboxSandboxRoles44A030C8:ExportsOutputFnGetAttSandboxRoleCreator0F3F6A14ArnCC084111"
+   }
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
