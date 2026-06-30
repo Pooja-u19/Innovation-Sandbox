@@ -404,57 +404,208 @@ Resources:
                 <meta charset="utf-8">
                 <title>AI Lab Builder</title>
                 <meta name="viewport" content="width=device-width,initial-scale=1">
+                <link rel="preconnect" href="https://fonts.googleapis.com">
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
                 <style>
-                body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:0 auto;padding:1em;background:#fafafa;color:#222}
-                h1{color:#0066cc;margin-top:0}
-                label{display:block;margin:12px 0 4px;font-weight:600}
-                input,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-family:inherit;font-size:14px}
-                textarea{font-family:Menlo,Consolas,monospace}
-                button{padding:12px 24px;background:#0066cc;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:16px;margin:1em 8px 0 0}
-                button:hover{background:#0052a3}
-                button:disabled{background:#999;cursor:wait}
-                .out{background:#fff;border:1px solid #ddd;padding:1em;margin-top:1em;border-radius:4px;white-space:pre-wrap;font-family:Menlo,Consolas,monospace;font-size:12px;max-height:400px;overflow:auto}
-                .success{border-left:4px solid #00aa00}
-                .error{border-left:4px solid #cc0000}
-                .card{background:#fff;padding:1em;border-radius:4px;border:1px solid #ddd;margin-bottom:1em}
-                small{color:#666;font-weight:normal}
+                *{box-sizing:border-box}
+                body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;padding:0 0 8px;background:radial-gradient(120% 80% at 50% -10%,#f1f3fe 0%,#e9ecfa 45%,#eceefb 100%);color:#1d2235;min-height:100vh;-webkit-font-smoothing:antialiased}
+                ::selection{background:#d8d9ff}
+                .wrap{max-width:980px;margin:0 auto;padding:0 32px}
+                .how3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+                @media(max-width:760px){.how3{grid-template-columns:1fr}}
+                .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#4f46e5;margin-bottom:18px;font-size:15px}
+                .brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#4f46e5,#7048e8);display:flex;align-items:center;justify-content:center;color:#fff}
+                .hero{display:flex;align-items:center;gap:28px;margin-bottom:22px;background:linear-gradient(120deg,#eaf0ff 0%,#f6f8ff 100%);border:1px solid #e3e9fb;border-radius:18px;padding:22px 28px;box-shadow:0 8px 26px rgba(60,80,160,.06)}
+                .hero .art2{flex:none;width:210px;height:170px}
+                .hero .htext h1{font-size:28px;font-weight:800;margin:0 0 8px;color:#1a1f36}
+                .hero .htext p{margin:0;color:#5b6478;font-size:14px;line-height:1.55;max-width:520px}
+                @media(max-width:720px){.hero{flex-direction:column;text-align:center;padding:20px}.hero .art2{width:170px;height:140px}}
+                .panel{background:#fff;border:1px solid #eceef3;border-radius:16px;box-shadow:0 10px 30px rgba(40,50,90,.06);padding:24px}
+                .step{display:flex;align-items:center;gap:8px;font-weight:700;color:#2b3245;margin:0 0 10px;font-size:14px}
+                .step .num{width:22px;height:22px;border-radius:50%;background:#eef2ff;color:#4f46e5;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+                label{display:block;font-weight:600;font-size:13px;color:#2b3245;margin:0 0 6px}
+                small{color:#9097a6;font-weight:400}
+                input,textarea{width:100%;padding:11px 12px;border:1px solid #e1e4ea;border-radius:9px;font-family:inherit;font-size:14px;background:#fbfbfd;transition:border-color .15s,box-shadow .15s}
+                input:focus,textarea:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 0 3px rgba(76,110,245,.12);background:#fff}
+                textarea{resize:vertical;line-height:1.5;font-family:inherit}
+                .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}
+                .field{margin-bottom:16px}
+                .inp{position:relative}
+                .inp .ok{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#37b24d;display:none}
+                .inp.valid .ok{display:block}
+                .counter{text-align:right;font-size:12px;color:#9097a6;margin-top:4px}
+                .upload{display:flex;align-items:center;gap:10px;border:1px dashed #cfd4e0;border-radius:9px;padding:7px;background:#fbfbfd}
+                .upbtn{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#4f46e5;border:1px solid #dbe1fb;border-radius:7px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+                .upbtn:hover{background:#e3e9ff}
+                .upname{font-size:13px;color:#9097a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                #df{display:none}
+                .modes{display:flex;gap:14px}
+                .mode{flex:1;position:relative;border:2px solid #eceef3;border-radius:12px;padding:16px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;display:flex;gap:12px}
+                .mode:hover{border-color:#c3cdfb;background:#fafbff}
+                .mode.active{border-color:#4f46e5;background:#f3f6ff;box-shadow:0 4px 14px rgba(76,110,245,.12)}
+                .mode .ic{width:42px;height:42px;border-radius:10px;background:#eef2ff;color:#7048e8;display:flex;align-items:center;justify-content:center;flex:none}
+                .mode .mt{font-weight:700;color:#4f46e5;font-size:15px}
+                .mode .md{font-weight:400;color:#6b7280;font-size:12.5px;margin-top:4px;line-height:1.45}
+                .mode .dot{position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;border:2px solid #cfd4e0;box-sizing:border-box}
+                .mode.active .dot{border-color:#4f46e5;background:#4f46e5;box-shadow:inset 0 0 0 3px #fff}
+                .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+                .btn{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent;font-family:inherit;transition:background .15s,box-shadow .15s}
+                .btn-primary{background:#4f46e5;color:#fff;box-shadow:0 4px 12px rgba(76,110,245,.25)}
+                .btn-primary:hover{background:#4f46e5}
+                .btn-primary:disabled{background:#a9b6f4;cursor:wait;box-shadow:none}
+                .btn-ghost{background:#fff;color:#4f46e5;border-color:#dbe1fb}
+                .btn-ghost:hover{background:#f3f6ff}
+                .out{background:#f4f7ff;border:1px solid #dbe6ff;color:#3b4a66;padding:14px 16px;margin-top:18px;border-radius:10px;white-space:pre-wrap;font-family:Menlo,Consolas,monospace;font-size:12.5px;max-height:420px;overflow:auto}
+                .out.success{background:#f0fbf3;border-color:#c3e9cf}
+                .out.error{background:#fff5f5;border-color:#ffd0d0}
+                .out.rich{white-space:normal;font-family:'Inter',system-ui,-apple-system,sans-serif;color:#2b3245}
+                .reshead{font-weight:700;color:#1a7a36;margin:0 0 12px;font-size:15px}
+                .res{display:flex;gap:14px;flex-wrap:wrap}
+                .rbox{flex:1;min-width:240px;background:#fff;border:1px solid #dbe6ff;border-radius:10px;padding:14px}
+                .rbox.role{border-color:#c3e9cf;background:#f5fff8}
+                .rbox .rl{font-size:11px;color:#6b7280;font-weight:700;letter-spacing:.04em;margin-bottom:7px}
+                .rval{display:flex;align-items:center;gap:8px;font-family:Menlo,Consolas,monospace;font-size:15px;font-weight:700;color:#1a1f36;word-break:break-all}
+                .copy{cursor:pointer;border:1px solid #dbe1fb;background:#eef2ff;color:#4f46e5;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;flex:none}
+                .copy:hover{background:#e3e9ff}
+                .rhint{font-size:12px;color:#9097a6;margin-top:8px;line-height:1.4}
+                .switchbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#37b24d;color:#fff;border-radius:7px;padding:8px 14px;font-size:13px;font-weight:600;text-decoration:none}
+                .switchbtn:hover{background:#2f9e44}
+                .svc{display:inline-block;background:#eef2ff;color:#4f46e5;border-radius:20px;padding:3px 10px;font-size:12px;margin:4px 5px 0 0}
+                @media(max-width:720px){.grid{grid-template-columns:1fr}.modes{flex-direction:column}}
                 </style>
                 </head>
                 <body>
-                <h1>AI Lab Builder</h1>
-                <p id="intro">Paste your lab document, describe the infrastructure you need, and the AI will deploy CloudFormation directly into your leased sandbox account.</p>
-                <div class="card">
-                <label style="margin-top:0">Mode</label>
-                <label style="font-weight:normal"><input type="radio" name="m" value="full" checked> <b>Full Build</b> &mdash; AI generates a CloudFormation template and deploys the infrastructure for you</label>
-                <label style="font-weight:normal"><input type="radio" name="m" value="policy"> <b>Permissions Only</b> &mdash; AI grants IAM permissions for the services the lab needs; you build the infrastructure manually in the AWS Console</label>
+                <!-- NAV -->
+                <header style="max-width:1160px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+                  <div style="display:flex;align-items:center;gap:11px">
+                    <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#7c83f8,#4f46e5);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(79,70,229,.5)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
+                    <span style="font-weight:800;font-size:17px;letter-spacing:-.01em;color:#312e81">AI Lab Builder</span>
+                  </div>
+                  <nav style="display:flex;align-items:center;gap:26px">
+                    <a href="#how" style="text-decoration:none;color:#4b5168;font-weight:600;font-size:14.5px">How it works</a>
+                    <a href="#form" style="text-decoration:none;color:#fff;font-weight:700;font-size:14.5px;background:linear-gradient(140deg,#6366f1,#4f46e5);padding:10px 18px;border-radius:10px;box-shadow:0 8px 20px -6px rgba(79,70,229,.55)">Get started</a>
+                  </nav>
+                </header>
+                <!-- HERO -->
+                <section style="max-width:880px;margin:0 auto;padding:30px 32px 0;text-align:center">
+                  <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e2e5f5;box-shadow:0 4px 14px -8px rgba(60,66,140,.4);font-size:13px;font-weight:600;color:#4f46e5;margin-bottom:24px">
+                    <span style="width:7px;height:7px;border-radius:999px;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)"></span>
+                    Least-privilege AWS sandbox labs, automated
+                  </div>
+                  <h1 style="font-size:46px;line-height:1.07;letter-spacing:-.025em;font-weight:800;margin:0 0 20px;color:#181c2e">Turn any lab document into a<br>ready-to-build AWS sandbox.</h1>
+                  <p style="font-size:18px;line-height:1.55;color:#5a6079;max-width:620px;margin:0 auto 30px">AI Lab Builder reads your lab guide, identifies the exact AWS services it needs, and grants your sandbox role scoped IAM permissions — so you build real infrastructure without the access headaches.</p>
+                  <a href="#form" style="text-decoration:none;color:#fff;font-weight:700;font-size:15.5px;background:linear-gradient(140deg,#6366f1,#4f46e5);padding:14px 26px;border-radius:12px;box-shadow:0 14px 30px -10px rgba(79,70,229,.6);display:inline-flex;align-items:center;gap:9px">Start building<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+                </section>
+                <!-- FORM -->
+                <div class="wrap" id="form" style="margin-top:44px;scroll-margin-top:16px">
+                <div style="text-align:center;margin-bottom:16px">
+                <h2 style="font-size:24px;font-weight:800;color:#1a1f36;margin:0 0 6px;letter-spacing:-.01em">Create a New Lab</h2>
+                <p id="intro" style="margin:0;color:#5b6478;font-size:14px;line-height:1.5">Upload your lab document and let AI identify the required AWS services to grant IAM permissions and help you set up your sandbox environment.</p>
                 </div>
-                <div class="card">
+                <div class="panel">
+                <div class="field" id="kc">
                 <label>API Key <small>(provided by your admin, stored locally in this browser)</small></label>
                 <input id="k" type="password" placeholder="API key">
                 </div>
-                <label>Sandbox Account ID <small>(12 digits, from your ISB lease)</small></label>
-                <input id="a" placeholder="123456789012" pattern="\d{12}">
-                <label>Lab Document <small>(upload a .md or .txt file OR paste below, max 50K chars)</small></label>
-                <input type="file" id="df" accept=".md,.txt,.markdown,text/plain,text/markdown" style="margin-bottom:6px;padding:6px;border:1px dashed #ccc;border-radius:4px;background:#fff;cursor:pointer">
-                <textarea id="d" rows="8" placeholder="Lab Objective: Students will..."></textarea>
-                <label id="pl">What infrastructure do you need?</label>
-                <textarea id="p" rows="3" placeholder="Build the AWS resources required for this lab"></textarea>
-                <label>Lab name <small>(optional)</small></label>
+                <div class="step"><span class="num">1</span> Mode</div>
+                <div class="modes">
+                  <div class="mode active" data-mode="full" onclick="selectMode('full')">
+                    <span class="dot"></span>
+                    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+                    <div><div class="mt">Full Build</div><div class="md">AI generates a CloudFormation template and deploys the infrastructure for you.</div></div>
+                  </div>
+                  <div class="mode" data-mode="policy" onclick="selectMode('policy')">
+                    <span class="dot"></span>
+                    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                    <div><div class="mt">Permissions Only</div><div class="md">AI grants IAM permissions for the services the lab needs; you build the infrastructure manually in the AWS Console.</div></div>
+                  </div>
+                </div>
+                <div class="grid">
+                <div>
+                <div class="field">
+                <div class="step"><span class="num">2</span> Sandbox Account ID <small>(12 digits, from your ISB lease)</small></div>
+                <div class="inp" id="awrap"><input id="a" placeholder="Enter your 12-digit sandbox account ID" pattern="\d{12}"><span class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+                </div>
+                <div class="field">
+                <div class="step"><span class="num">4</span> <span id="pl">Additional notes</span></div>
+                <textarea id="p" rows="5" placeholder="Any extra services or constraints not obvious from the document"></textarea>
+                <div class="counter"><span id="pcount">0</span> / 500</div>
+                </div>
+                </div>
+                <div>
+                <div class="field">
+                <div class="step"><span class="num">3</span> Lab Document <small>(upload a .md or .txt file OR paste, max 50K chars)</small></div>
+                <div class="upload">
+                <label class="upbtn" for="df"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload File</label>
+                <span class="upname" id="upname">No file chosen</span>
+                </div>
+                <input type="file" id="df" accept=".md,.txt,.markdown,text/plain,text/markdown">
+                <textarea id="d" rows="5" placeholder="Lab Objective: Students will..." style="margin-top:8px"></textarea>
+                <div class="counter"><span id="dcount">0</span> / 50,000</div>
+                </div>
+                <div class="field">
+                <div class="step"><span class="num">5</span> Lab name <small>(optional)</small></div>
                 <input id="n" placeholder="My Lab">
-                <button id="g" onclick="run()">Generate &amp; Deploy</button>
-                <button onclick="check()">Refresh Status</button>
-                <button onclick="verify()">&#10003; Verify completion</button>
+                </div>
+                </div>
+                </div>
+                <div class="actions">
+                <button id="g" class="btn btn-primary" onclick="run()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9z"/></svg> <span id="gt">Generate &amp; Deploy</span></button>
+                <button class="btn btn-ghost" onclick="check()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 1 1 18.36 5.64L23 10"/></svg> Refresh Status</button>
+                <button class="btn btn-ghost" onclick="verify()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Verify Completion</button>
+                </div>
                 <div id="o" class="out">Fill in the form and click Generate. Lab status will appear here.</div>
+                </div>
+                </div>
+                <!-- HOW IT WORKS -->
+                <section id="how" style="max-width:1160px;margin:84px auto 0;padding:0 32px;scroll-margin-top:16px">
+                  <div style="text-align:center;margin-bottom:40px">
+                    <div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;margin-bottom:12px">How it works</div>
+                    <h2 style="font-size:34px;font-weight:800;letter-spacing:-.025em;margin:0;color:#181c2e">From lab guide to live sandbox in three steps</h2>
+                  </div>
+                  <div class="how3">
+                    <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+                      <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg></div>
+                      <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">01</div>
+                      <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Upload your lab document</h3>
+                      <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">Drop or paste a .md / .txt lab guide. The AI parses the objectives and the AWS services the exercise requires.</p>
+                    </div>
+                    <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+                      <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path></svg></div>
+                      <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">02</div>
+                      <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Grant least-privilege access</h3>
+                      <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">One click attaches scoped IAM permissions to the student's sandbox role — exactly what the lab needs, nothing more.</p>
+                    </div>
+                    <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+                      <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></div>
+                      <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">03</div>
+                      <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Build in the real console</h3>
+                      <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">Students provision the infrastructure by hand in the AWS Console — learning by doing, safely inside the sandbox.</p>
+                    </div>
+                  </div>
+                </section>
+                <!-- FOOTER -->
+                <footer style="max-width:1160px;margin:64px auto 0;padding:32px;border-top:1px solid #dfe2f2;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(140deg,#7c83f8,#4f46e5);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
+                    <span style="font-weight:700;font-size:14px;color:#312e81">AI Lab Builder</span>
+                  </div>
+                  <span style="font-size:13px;color:#8d93ab">Built for cloud educators · Innovation Sandbox on AWS</span>
+                </footer>
+                <div style="height:40px"></div>
                 <script>
                 function el(i){return document.getElementById(i)}
-                function getMode(){var s=document.querySelector('input[name=m]:checked');return s?s.value:'full'}
+                var _mode='full';
+                function getMode(){return _mode}
+                function selectMode(m){_mode=m;document.querySelectorAll('.mode').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===m)});updateModeUI();}
                 ['k','a'].forEach(function(i){el(i).value=localStorage[i]||'';el(i).onchange=function(){localStorage[i]=el(i).value}});
                 // Embedded API key from CloudFormation parameter ApiKeyValue.
                 // If set, override the input + hide the visible API Key card.
                 var EMBEDDED_KEY = '${ApiKeyValue}';
                 if (EMBEDDED_KEY) {
                   el('k').value = EMBEDDED_KEY;
-                  var kc = el('k').closest('.card');
+                  var kc = el('kc');
                   if (kc) kc.style.display = 'none';
                 }
                 // ?mode=policy-only on the URL preselects the policy radio.
@@ -462,8 +613,7 @@ Resources:
                 // for the AI Permissions Sandbox lease template.
                 var urlMode = new URLSearchParams(location.search).get('mode');
                 if (urlMode === 'policy-only' || urlMode === 'policy') {
-                  var pr = document.querySelector('input[name=m][value=policy]');
-                  if (pr) pr.checked = true;
+                  selectMode('policy');
                 }
                 // Update UI labels + button text based on the selected mode.
                 function updateModeUI() {
@@ -472,34 +622,44 @@ Resources:
                     el('intro').textContent = 'Upload your lab document. The AI will identify which AWS services the lab needs and grant your sandbox role IAM permissions for them. You then build the infrastructure manually in the AWS Console.';
                     el('pl').innerHTML = 'Additional notes <small>(optional &mdash; e.g. "also allow RDS")</small>';
                     el('p').placeholder = 'Any extra services or constraints not obvious from the document';
-                    el('g').textContent = 'Grant Permissions';
+                    el('gt').textContent = 'Grant Permissions';
                   } else {
                     el('intro').textContent = 'Paste your lab document, describe the infrastructure you need, and the AI will deploy CloudFormation directly into your leased sandbox account.';
                     el('pl').innerHTML = 'What infrastructure do you need?';
                     el('p').placeholder = 'Build the AWS resources required for this lab';
-                    el('g').textContent = 'Generate & Deploy';
+                    el('gt').textContent = 'Generate & Deploy';
                   }
                 }
-                document.querySelectorAll('input[name=m]').forEach(function(r){r.addEventListener('change', updateModeUI)});
                 updateModeUI();
                 // Lab document file upload - reads .md/.txt file into the textarea
                 el('df').addEventListener('change', function(e) {
                   var file = e.target.files[0];
-                  if (!file) return;
+                  if (!file) { el('upname').textContent = 'No file chosen'; return; }
                   if (file.size > 60000) {
                     alert('File too large. Maximum ~50K characters.');
                     e.target.value = '';
+                    el('upname').textContent = 'No file chosen';
                     return;
                   }
+                  el('upname').textContent = file.name;
                   var reader = new FileReader();
                   reader.onload = function(ev) {
                     el('d').value = ev.target.result;
+                    upd();
                   };
                   reader.onerror = function() {
                     alert('Could not read file. Try a plain .md or .txt file.');
                   };
                   reader.readAsText(file);
                 });
+                // Live character counters + account-id validity indicator.
+                function upd(){
+                  el('dcount').textContent = el('d').value.length;
+                  el('pcount').textContent = el('p').value.length;
+                  el('awrap').classList.toggle('valid', /^\d{12}$/.test(el('a').value));
+                }
+                ['d','p','a'].forEach(function(i){el(i).addEventListener('input', upd)});
+                upd();
                 var lastId=localStorage.lastLabId||'';
                 var base=location.origin+location.pathname.replace(/\/+$/,'');
                 async function call(path,opts){
@@ -508,6 +668,26 @@ Resources:
                   if(o.headers)Object.assign(headers,o.headers);
                   var r=await fetch(base+path,{method:o.method||'GET',body:o.body,headers:headers});
                   return {status:r.status,body:await r.json()};
+                }
+                function copyVal(v){if(navigator.clipboard)navigator.clipboard.writeText(v);}
+                // Render a polished success panel highlighting the two things the
+                // student needs: their Lab ID (resource naming) and the role to
+                // switch into, each copyable, plus a one-click Switch Role link.
+                function renderLab(lab){
+                  var o=el('o');o.className='out rich success';
+                  var acct=lab.sandboxAccountId||el('a').value;
+                  var role=lab.accessRoleName||(getMode()==='policy'?'LabPermsRole':'LabAIRole');
+                  var labId=lab.id||'';
+                  var url='https://signin.aws.amazon.com/switchrole?account='+acct+'&roleName='+role+'&displayName=AI-Lab';
+                  var svcs=(lab.grantedServices||[]).map(function(s){return '<span class="svc">'+s+'</span>';}).join('');
+                  var h='<div class="reshead">&#10003; '+(getMode()==='policy'?'Permissions granted - you are ready to build':'Lab created and deploying')+'</div>';
+                  h+='<div class="res">';
+                  h+='<div class="rbox"><div class="rl">YOUR LAB ID / RESOURCE NAME</div><div class="rval"><span>'+labId+'</span><button class="copy" onclick="copyVal(\''+labId+'\')">Copy</button></div><div class="rhint">Name the AWS resources you create using this ID (e.g. a bucket named '+labId+') so the completion checks can find them.</div></div>';
+                  h+='<div class="rbox role"><div class="rl">SWITCH INTO THIS ROLE</div><div class="rval"><span>'+role+'</span><button class="copy" onclick="copyVal(\''+role+'\')">Copy</button></div><a class="switchbtn" href="'+url+'" target="_blank" rel="noopener">Switch Role &#8594;</a></div>';
+                  h+='</div>';
+                  if(svcs)h+='<div style="margin-top:14px"><div class="rl" style="font-size:11px;color:#6b7280;font-weight:700;margin-bottom:5px">GRANTED SERVICES</div>'+svcs+'</div>';
+                  h+='<details style="margin-top:14px"><summary style="cursor:pointer;color:#9097a6;font-size:12px">Raw response</summary><pre style="white-space:pre-wrap;font-size:11px;color:#666;margin-top:6px;font-family:Menlo,Consolas,monospace">'+JSON.stringify(lab,null,2).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</pre></details>';
+                  o.innerHTML=h;
                 }
                 async function run(){
                   var mode=getMode();
@@ -525,9 +705,13 @@ Resources:
                   var endpoint=mode==='policy'?'/ai-lab/permissions':'/ai-lab/generate';
                   try{
                     var res=await call(endpoint,{method:'POST',body:JSON.stringify(body)});
-                    o.className='out '+(res.status<400?'success':'error');
-                    o.textContent=JSON.stringify(res.body,null,2);
-                    if(res.body.lab&&res.body.lab.id){lastId=res.body.lab.id;localStorage.lastLabId=lastId;}
+                    if(res.status<400 && res.body.lab){
+                      lastId=res.body.lab.id;localStorage.lastLabId=lastId;
+                      renderLab(res.body.lab);
+                    }else{
+                      o.className='out error';
+                      o.textContent=(res.body&&res.body.error)?res.body.error:JSON.stringify(res.body,null,2);
+                    }
                   }catch(e){o.className='out error';o.textContent='Network error: '+e.message}
                   finally{btn.disabled=false}
                 }

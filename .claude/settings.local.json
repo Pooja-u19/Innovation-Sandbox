@@ -16,7 +16,8 @@
       "PowerShell($dir = \"c:\\\\Users\\\\DELL\\\\Downloads\\\\Innovation Sandbox 2 \\(2\\) \\(1\\)\\\\Innovation Sandbox Templates\\\\Innovation Sandbox Templates\"; $zip = Join-Path $dir \"ai-lab-builder.zip\"; if \\(Test-Path $zip\\) { Remove-Item $zip -Force }; Compress-Archive -Path \\(Join-Path $dir \"index.js\"\\) -DestinationPath $zip -Force; Get-Item $zip | Select-Object FullName, Length)",
       "Bash(unzip -l ai-lab-builder.zip)",
       "Bash(unzip -p ai-lab-builder.zip index.js)",
-      "PowerShell($dir = \"c:\\\\Users\\\\DELL\\\\Downloads\\\\Innovation Sandbox 2 \\(2\\) \\(1\\)\\\\Innovation Sandbox Templates\\\\Innovation Sandbox Templates\"; $zip = Join-Path $dir \"ai-lab-builder.zip\"; if \\(Test-Path $zip\\) { Remove-Item $zip -Force }; Compress-Archive -Path \\(Join-Path $dir \"index.js\"\\) -DestinationPath $zip -Force; \"Repackaged: \" + \\(Get-Item $zip\\).Length + \" bytes\")"
+      "PowerShell($dir = \"c:\\\\Users\\\\DELL\\\\Downloads\\\\Innovation Sandbox 2 \\(2\\) \\(1\\)\\\\Innovation Sandbox Templates\\\\Innovation Sandbox Templates\"; $zip = Join-Path $dir \"ai-lab-builder.zip\"; if \\(Test-Path $zip\\) { Remove-Item $zip -Force }; Compress-Archive -Path \\(Join-Path $dir \"index.js\"\\) -DestinationPath $zip -Force; \"Repackaged: \" + \\(Get-Item $zip\\).Length + \" bytes\")",
+      "Bash(grep -oE '\\\\$\\\\{[^}]*\\\\}' InnovationSandbox-AILabBuilder.template)"
     ]
   }
 }

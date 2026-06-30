@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab Builder — Least-privilege AWS sandbox labs, automated</title>
+<!--
+  AI Lab Builder landing page (imported from Claude Design).
+  CTA buttons point at FORM_URL below — change this one value if your
+  AI Lab Builder form URL ever changes (the WebUIUrl output of the
+  InnovationSandbox-AILabBuilder stack).
+  FORM_URL = https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #e9ecfa; }
+  ::selection { background: #d8d9ff; }
+  a { transition: filter .15s, transform .15s, background .15s; }
+  a:hover { filter: brightness(1.03); }
+</style>
+</head>
+<body>
+
+<div style="min-height:100vh;background:radial-gradient(120% 80% at 50% -10%, #f1f3fe 0%, #e9ecfa 45%, #eceefb 100%);color:#1d2235;overflow-x:hidden">
+
+  <!-- NAV -->
+  <header style="max-width:1160px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#7c83f8,#4f46e5);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(79,70,229,.5)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+      </div>
+      <span style="font-weight:800;font-size:17px;letter-spacing:-.01em;color:#312e81">AI Lab Builder</span>
+    </div>
+    <nav style="display:flex;align-items:center;gap:30px">
+      <a href="#how" style="text-decoration:none;color:#4b5168;font-weight:600;font-size:14.5px">How it works</a>
+      <a href="#universities" style="text-decoration:none;color:#4b5168;font-weight:600;font-size:14.5px">For universities</a>
+      <a href="#docs" style="text-decoration:none;color:#4b5168;font-weight:600;font-size:14.5px">Docs</a>
+      <a href="https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/" style="text-decoration:none;color:#4b5168;font-weight:600;font-size:14.5px">Sign in</a>
+      <a href="https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/" style="text-decoration:none;color:#fff;font-weight:700;font-size:14.5px;background:linear-gradient(140deg,#6366f1,#4f46e5);padding:10px 18px;border-radius:10px;box-shadow:0 8px 20px -6px rgba(79,70,229,.55)">Get started</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section style="max-width:880px;margin:0 auto;padding:46px 32px 0;text-align:center">
+    <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e2e5f5;box-shadow:0 4px 14px -8px rgba(60,66,140,.4);font-size:13px;font-weight:600;color:#4f46e5;margin-bottom:26px">
+      <span style="width:7px;height:7px;border-radius:999px;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)"></span>
+      Least-privilege AWS sandbox labs, automated
+    </div>
+    <h1 style="font-size:52px;line-height:1.06;letter-spacing:-.025em;font-weight:800;margin:0 0 22px;color:#181c2e">
+      Turn any lab document into a<br>ready-to-build AWS sandbox.
+    </h1>
+    <p style="font-size:18.5px;line-height:1.55;color:#5a6079;max-width:640px;margin:0 auto 32px">
+      AI Lab Builder reads your lab guide, identifies the exact AWS services it needs, and grants the student's sandbox role scoped IAM permissions — so learners build real infrastructure without the access headaches.
+    </p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+      <a href="https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/" style="text-decoration:none;color:#fff;font-weight:700;font-size:15.5px;background:linear-gradient(140deg,#6366f1,#4f46e5);padding:14px 26px;border-radius:12px;box-shadow:0 14px 30px -10px rgba(79,70,229,.6);display:inline-flex;align-items:center;gap:9px">
+        Get started — free for students
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+      </a>
+      <a href="#how" style="text-decoration:none;color:#3a3f57;font-weight:700;font-size:15.5px;background:#fff;border:1px solid #e1e4f3;padding:14px 24px;border-radius:12px;box-shadow:0 6px 16px -10px rgba(60,66,140,.4)">See how it works</a>
+    </div>
+    <p style="font-size:13.5px;color:#878da6;margin:24px 0 0;font-weight:500">Trusted by instructors, bootcamps, and university cloud programs</p>
+  </section>
+
+  <!-- PRODUCT UI IN BROWSER FRAME -->
+  <section style="max-width:1020px;margin:54px auto 0;padding:0 32px">
+    <div style="border-radius:18px;background:#fff;box-shadow:0 50px 100px -34px rgba(54,60,130,.45), 0 12px 30px -16px rgba(54,60,130,.25);border:1px solid #e4e7f5;overflow:hidden">
+      <!-- chrome -->
+      <div style="display:flex;align-items:center;gap:9px;padding:13px 18px;background:#f4f5fc;border-bottom:1px solid #e9ebf6">
+        <div style="flex:1;display:flex;justify-content:center">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6e8f3;border-radius:8px;padding:6px 16px;font-size:12.5px;color:#8b90a8;font-family:'JetBrains Mono',monospace">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a4a9c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            console.ailabbuilder.io/labs/new
+          </div>
+        </div>
+      </div>
+
+      <!-- app body -->
+      <div style="padding:26px 30px 32px;background:#eef1fb">
+        <!-- app header -->
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
+          <div style="width:26px;height:26px;border-radius:8px;background:linear-gradient(140deg,#7c83f8,#4f46e5);display:flex;align-items:center;justify-content:center">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          </div>
+          <span style="font-weight:800;font-size:14px;color:#312e81">AI Lab Builder</span>
+        </div>
+
+        <!-- banner card -->
+        <div style="display:flex;align-items:center;gap:26px;background:linear-gradient(180deg,#eef2fd,#e8edfc);border:1px solid #dfe5fb;border-radius:14px;padding:22px 28px">
+          <div style="flex:0 0 auto;width:96px;height:78px;position:relative;display:flex;align-items:center;justify-content:center">
+            <svg width="80" height="64" viewBox="0 0 80 64" fill="none">
+              <ellipse cx="40" cy="58" rx="30" ry="4" fill="#c7cdf3"></ellipse>
+              <path d="M20 40h36a13 13 0 0 0 1-26 18 18 0 0 0-34-3 11 11 0 0 0-3 29Z" fill="#fff" stroke="#c3caf2" stroke-width="2"></path>
+              <circle cx="38" cy="26" r="11" fill="none" stroke="#4f46e5" stroke-width="3" stroke-dasharray="48 14" transform="rotate(-90 38 26)"></circle>
+              <path d="M38 16v9" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"></path>
+              <rect x="24" y="42" width="30" height="18" rx="4" fill="#5b62ec"></rect>
+              <path d="M9 20l2-2M13 18l-1.5-1.5M62 14l1.5 1.5M64 11l1.5-1.5" stroke="#7c83f8" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 style="margin:0 0 8px;font-size:25px;font-weight:800;color:#1c2138;letter-spacing:-.02em">Create a New Lab</h2>
+            <p style="margin:0;font-size:13.5px;line-height:1.55;color:#5e6480;max-width:480px">Upload your lab document. The AI will identify which AWS services the lab needs and grant your sandbox role IAM permissions for them. You then build the infrastructure manually in the AWS Console.</p>
+          </div>
+        </div>
+
+        <!-- form card -->
+        <div style="background:#fff;border:1px solid #e8eaf4;border-radius:14px;padding:24px 26px;margin-top:16px">
+          <!-- step 1 mode -->
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:13px">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:#eaecfe;color:#4f46e5;font-size:11px;font-weight:800">1</span>
+            <span style="font-weight:700;font-size:14px;color:#1d2235">Mode</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px">
+            <div style="position:relative;border:1px solid #e7e9f5;border-radius:12px;padding:15px 16px;background:#fcfcff">
+              <div style="display:flex;gap:12px">
+                <div style="flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:#eef1fd;display:flex;align-items:center;justify-content:center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b62ec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:14px;color:#4f46e5;margin-bottom:3px">Full Build</div>
+                  <div style="font-size:12px;line-height:1.45;color:#7a7f96">AI generates a CloudFormation template and deploys the infrastructure for you.</div>
+                </div>
+              </div>
+              <span style="position:absolute;top:14px;right:14px;width:15px;height:15px;border-radius:999px;border:2px solid #c9cde2"></span>
+            </div>
+            <div style="position:relative;border:1.5px solid #4f46e5;border-radius:12px;padding:15px 16px;background:#f3f3fe">
+              <div style="display:flex;gap:12px">
+                <div style="flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:#e6e7fd;display:flex;align-items:center;justify-content:center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path></svg>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:14px;color:#4f46e5;margin-bottom:3px">Permissions Only</div>
+                  <div style="font-size:12px;line-height:1.45;color:#7a7f96">AI grants IAM permissions for the services the lab needs; you build the infrastructure manually in the AWS Console.</div>
+                </div>
+              </div>
+              <span style="position:absolute;top:14px;right:14px;width:15px;height:15px;border-radius:999px;border:2px solid #4f46e5;display:flex;align-items:center;justify-content:center"><span style="width:7px;height:7px;border-radius:999px;background:#4f46e5"></span></span>
+            </div>
+          </div>
+
+          <!-- two column body -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+            <!-- left col -->
+            <div>
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:#eaecfe;color:#4f46e5;font-size:11px;font-weight:800">2</span>
+                <span style="font-weight:700;font-size:14px;color:#1d2235">Sandbox Account ID <span style="font-weight:500;color:#9aa0b8;font-size:12px">(12 digits, from your ISB lease)</span></span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid #e3e6f2;border-radius:10px;padding:11px 14px;background:#fcfcfe;margin-bottom:20px">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#2b3046">514917275417</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+              </div>
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:#eaecfe;color:#4f46e5;font-size:11px;font-weight:800">4</span>
+                <span style="font-weight:700;font-size:14px;color:#1d2235">Additional notes <span style="font-weight:500;color:#9aa0b8;font-size:12px">(optional — e.g. "also allow RDS")</span></span>
+              </div>
+              <div style="border:1px solid #e3e6f2;border-radius:10px;padding:12px 14px;background:#fcfcfe;height:158px;position:relative">
+                <span style="font-size:13px;color:#abb0c6">Any extra services or constraints not obvious from the document</span>
+                <span style="position:absolute;bottom:8px;right:12px;font-size:11px;color:#b6bbd0;font-family:'JetBrains Mono',monospace">0 / 500</span>
+              </div>
+            </div>
+            <!-- right col -->
+            <div>
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:#eaecfe;color:#4f46e5;font-size:11px;font-weight:800">3</span>
+                <span style="font-weight:700;font-size:14px;color:#1d2235">Lab Document <span style="font-weight:500;color:#9aa0b8;font-size:12px">(upload a .md or .txt file OR paste, max 50K chars)</span></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;border:1px solid #e3e6f2;border-radius:10px;padding:9px 12px;background:#fcfcfe;margin-bottom:12px">
+                <span style="display:inline-flex;align-items:center;gap:7px;background:#eef1fd;color:#4f46e5;font-weight:700;font-size:12.5px;padding:8px 13px;border-radius:8px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+                  Upload File
+                </span>
+                <span style="font-size:13px;color:#9aa0b8">No file chosen</span>
+              </div>
+              <div style="border:1px solid #e3e6f2;border-radius:10px;padding:12px 14px;background:#fcfcfe;height:118px;position:relative;margin-bottom:8px">
+                <span style="font-size:13px;color:#abb0c6">Lab Objective: Students will...</span>
+                <span style="position:absolute;bottom:8px;right:12px;font-size:11px;color:#b6bbd0;font-family:'JetBrains Mono',monospace">0 / 50,000</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:9px;margin:18px 0 9px">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:#eaecfe;color:#4f46e5;font-size:11px;font-weight:800">5</span>
+                <span style="font-weight:700;font-size:14px;color:#1d2235">Lab name <span style="font-weight:500;color:#9aa0b8;font-size:12px">(optional)</span></span>
+              </div>
+              <div style="border:1px solid #e3e6f2;border-radius:10px;padding:11px 14px;background:#fcfcfe">
+                <span style="font-size:13px;color:#abb0c6">My Lab</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- buttons -->
+          <div style="display:flex;gap:11px;margin-top:24px;flex-wrap:wrap">
+            <a href="https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/?mode=policy-only" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(140deg,#6366f1,#4f46e5);color:#fff;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:10px;box-shadow:0 10px 22px -10px rgba(79,70,229,.6)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"></path></svg>
+              Grant Permissions
+            </a>
+            <span style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e4f3;color:#3a3f57;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:10px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>
+              Refresh Status
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e4f3;color:#3a3f57;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:10px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></svg>
+              Verify Completion
+            </span>
+          </div>
+
+          <!-- status bar -->
+          <div style="margin-top:18px;border:1px solid #e0e7fb;background:#eef3fc;border-radius:10px;padding:13px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5a63c4">
+            Fill in the form and click Generate. Lab status will appear here.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" style="max-width:1160px;margin:96px auto 0;padding:0 32px">
+    <div style="text-align:center;margin-bottom:48px">
+      <div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;margin-bottom:12px">How it works</div>
+      <h2 style="font-size:38px;font-weight:800;letter-spacing:-.025em;margin:0;color:#181c2e">From lab guide to live sandbox in three steps</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+      <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+        <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">01</div>
+        <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Upload your lab document</h3>
+        <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">Drop or paste a .md / .txt lab guide. The AI parses the objectives and the AWS services the exercise requires.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+        <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path></svg>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">02</div>
+        <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Grant least-privilege access</h3>
+        <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">One click attaches scoped IAM permissions to the student's sandbox role — exactly what the lab needs, nothing more.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e6e9f6;border-radius:16px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(54,60,130,.4)">
+        <div style="width:44px;height:44px;border-radius:12px;background:#eef1fd;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;color:#9aa0b8;font-family:'JetBrains Mono',monospace;margin-bottom:8px">03</div>
+        <h3 style="font-size:19px;font-weight:700;margin:0 0 10px;color:#1d2235">Build in the real console</h3>
+        <p style="font-size:14.5px;line-height:1.6;color:#5e6480;margin:0">Students provision the infrastructure by hand in the AWS Console — learning by doing, safely inside the sandbox.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section id="start" style="max-width:1160px;margin:96px auto 0;padding:0 32px">
+    <div style="position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#4f46e5,#6d5ef0 55%,#7c83f8);padding:64px 48px;text-align:center;box-shadow:0 40px 80px -30px rgba(79,70,229,.6)">
+      <div style="position:absolute;inset:0;background:radial-gradient(60% 120% at 80% 0%, rgba(255,255,255,.18), transparent 60%)"></div>
+      <div style="position:relative">
+        <h2 style="font-size:38px;font-weight:800;letter-spacing:-.025em;color:#fff;margin:0 0 16px">Bring hands-on AWS labs to your classroom</h2>
+        <p style="font-size:17px;line-height:1.55;color:#dcdcfb;max-width:540px;margin:0 auto 30px">Set up scoped sandbox labs in minutes. Free for students — flexible plans for universities and training programs.</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+          <a href="https://5hpq8ovo05.execute-api.ap-south-1.amazonaws.com/prod/" style="text-decoration:none;color:#4338ca;font-weight:700;font-size:15.5px;background:#fff;padding:14px 28px;border-radius:12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.35)">Get started free</a>
+          <a href="mailto:" style="text-decoration:none;color:#fff;font-weight:700;font-size:15.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:14px 26px;border-radius:12px">Talk to our team</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="max-width:1160px;margin:64px auto 0;padding:32px;border-top:1px solid #dfe2f2;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(140deg,#7c83f8,#4f46e5);display:flex;align-items:center;justify-content:center">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+      </div>
+      <span style="font-weight:700;font-size:14px;color:#312e81">AI Lab Builder</span>
+    </div>
+    <span style="font-size:13px;color:#8d93ab">© 2026 AI Lab Builder. Built for cloud educators.</span>
+    <div style="display:flex;gap:24px">
+      <a href="#docs" style="text-decoration:none;color:#5e6480;font-weight:600;font-size:13.5px">Docs</a>
+      <a href="#privacy" style="text-decoration:none;color:#5e6480;font-weight:600;font-size:13.5px">Privacy</a>
+      <a href="#contact" style="text-decoration:none;color:#5e6480;font-weight:600;font-size:13.5px">Contact</a>
+    </div>
+  </footer>
+
+  <div style="height:48px"></div>
+</div>
+</body>
+</html>
