@@ -6,6 +6,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import { Construct } from 'constructs';
@@ -39,6 +40,8 @@ export declare class SandboxApiStack extends cdk.Stack {
     readonly coursesTable: dynamodb.Table;
     readonly labLambda: lambda.Function;
     readonly labsTable: dynamodb.Table;
+    readonly labProgressTable: dynamodb.Table;
+    readonly labInstanceProfile: iam.CfnInstanceProfile;
     readonly labStatusSyncLambda: lambda.Function;
     readonly assignmentLambda: lambda.Function;
     readonly assignmentsTable: dynamodb.Table;

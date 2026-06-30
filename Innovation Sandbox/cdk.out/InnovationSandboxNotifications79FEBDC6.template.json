@@ -120,7 +120,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/zPSMzKy1DNQTCwv1k1OydbNyUzSqw4uSUzO1gEKxVdn5xbrVXunVuo4p+UBqVqd4jygQEh+QWYySAjCAJMB+TmZyZVwQQi3thYk4F9aUlBaUquTl5+SqpdVrF9mZKJnDrQ0qzgzU7eoNK8kMzdVLwhCAwDvyBsbkQAAAA=="
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/z3IPQ/CIBAG4N/SHc56W2fHDhp1N0gxudJC0wMbQvjvTSVxeT8eBMQO2kZtLPVg5URvyI+gtBVq41e2M0PuTRKXj+tNKoIdQ376hfRBdfzy5ifS6Y/1lnLANYYlhiKcHwyMfPoiAp6hbUYmkmt0gWYD99o7e2DMyZIAAAA="
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Notifications/CDKMetadata/Default"

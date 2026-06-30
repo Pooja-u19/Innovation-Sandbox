@@ -186,7 +186,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yWMSwqAIBQAz9JeXyFBtO4G1j78Bf5Bs4jo7kmtZpjFECBkhK5hZ8ZCWuw0h3vembCoplVegfkoa1sYdwpNW/jkQVTlWJKoFqJUYHJ7kB6GujJZa5xK2LVXQH++i/GMJWcAAAA="
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yXGSw5AMBAA0LPYt4PZWbtB2cu0HUmVNjE+EXF3Cav3EBAbqAo6RTsf9Rws3N1GLio6ZfBXoiV7C3dPdmbVjunLowxL3lfHj0rZM0xSHoiANVTFJCHodU9bWBjM7wsDUi2DaAAAAA=="
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/DynamoDB/CDKMetadata/Default"

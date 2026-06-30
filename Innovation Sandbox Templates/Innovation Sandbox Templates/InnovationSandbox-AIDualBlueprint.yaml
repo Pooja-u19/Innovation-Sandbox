@@ -222,6 +222,31 @@ Resources:
                   - iam:GetRolePolicy
                   - iam:ListRolePolicies
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabDualPermsRole"
+              # Read-only resource discovery for lab completion verification.
+              # Used only by the Hub Lambda (not assumable by the student).
+              - Sid: LabVerificationReadOnly
+                Effect: Allow
+                Action:
+                  # Read-only wildcards so the grader can inspect resource
+                  # PROPERTIES (e.g. S3 versioning/encryption), not just
+                  # existence, without re-editing this Blueprint per check.
+                  - ec2:Describe*
+                  - s3:Get*
+                  - s3:List*
+                  - lambda:List*
+                  - lambda:Get*
+                  - dynamodb:List*
+                  - dynamodb:Describe*
+                  - rds:Describe*
+                  - sns:List*
+                  - sns:Get*
+                  - sqs:List*
+                  - sqs:Get*
+                  - logs:Describe*
+                  - logs:Get*
+                  - cloudformation:List*
+                  - cloudformation:Describe*
+                Resource: "*"
               - Sid: ExplicitDenyDangerous
                 Effect: Deny
                 Action:

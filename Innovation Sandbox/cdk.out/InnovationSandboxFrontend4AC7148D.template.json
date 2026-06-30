@@ -312,7 +312,7 @@
      }
     ],
     "SourceObjectKeys": [
-     "5bd65c4b52878a603fbf3964371121c463e20eabcfda9ea9f696a379d4f3d17c.zip"
+     "880819c33527413a4b12ecdb84d1ea112d29a04b2ff12da4148c656162468f54.zip"
     ],
     "DestinationBucketName": {
      "Ref": "FrontendBucketEFE2E19C"
@@ -515,7 +515,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/3VRy2rDMBD8lt5ltdiF0qPjkFMhwYFejSxvwsayFLRSghH+98qPOumhp5kdrUazq5Sn6Sd/exF3SmTTJgprHo5OyJZFqQqU8bDxsgXHipNe2AwHo1D2D3mp52IjCAYmlfHNyRrteNgiOYu1d2g0O2Z7i2fUuZRAVMQGa9Ro9Y/8fHlglFWhgasyfQfRen5xuwpMEIEjno8wMCW6uhE8RJsv0YP9BktTBtRnBc7onddySrWS2PrLB4ai46E0CkZ5wsfkMxsGVnhypiuBjLdy7lz5n6ODNTdswI4LYlPCuO048nnJWakxYxWXLxXy/E6Fwik2ezbfe3f1cTZtGuAXer2l7/wjfuOFEBPrtcMOeDnjDw/SoTTjAQAA"
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/3WQQW/CMAyFfwv34LFy2hGKdpoEAmnXKqRu5ZEmKHaoUJT/PrVFhR12es/PifPFBRTFB6wWuuelqS9LS2dIJ9HmonTPVeI1pG00FxRVNu7hJjl4S+b+jB/1VGw1Y1bG+lg3wTuBtCOWQOco5J06rfeBWnIbY5C59E6Ct8Oof+LXy1nxuko1Xq2/d+gEphd3c6A0MwrDZpCsrO7OtYZUNu5L3zF8Y+CRgVxrUbz7jM6MVLMpmznMinQH6egtDvGoz59PLmdVRhbfHZF9DGY6Ofs/rUPwN6oxDAtSI+FJdEuufXBWdmCsdM/GEmx6Li2N2Op1+D7KNUpWztcIP/x2Kwoo3mG1+GGiZYhOqEM4TvoLGTjpaeQBAAA="
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Frontend/CDKMetadata/Default"

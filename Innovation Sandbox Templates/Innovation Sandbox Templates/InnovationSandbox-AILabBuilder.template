@@ -443,6 +443,7 @@ Resources:
                 <input id="n" placeholder="My Lab">
                 <button id="g" onclick="run()">Generate &amp; Deploy</button>
                 <button onclick="check()">Refresh Status</button>
+                <button onclick="verify()">&#10003; Verify completion</button>
                 <div id="o" class="out">Fill in the form and click Generate. Lab status will appear here.</div>
                 <script>
                 function el(i){return document.getElementById(i)}
@@ -499,7 +500,7 @@ Resources:
                   };
                   reader.readAsText(file);
                 });
-                var lastId='';
+                var lastId=localStorage.lastLabId||'';
                 var base=location.origin+location.pathname.replace(/\/+$/,'');
                 async function call(path,opts){
                   var headers={'Content-Type':'application/json','x-api-key':el('k').value};
@@ -526,7 +527,7 @@ Resources:
                     var res=await call(endpoint,{method:'POST',body:JSON.stringify(body)});
                     o.className='out '+(res.status<400?'success':'error');
                     o.textContent=JSON.stringify(res.body,null,2);
-                    if(res.body.lab&&res.body.lab.id)lastId=res.body.lab.id;
+                    if(res.body.lab&&res.body.lab.id){lastId=res.body.lab.id;localStorage.lastLabId=lastId;}
                   }catch(e){o.className='out error';o.textContent='Network error: '+e.message}
                   finally{btn.disabled=false}
                 }
@@ -538,6 +539,38 @@ Resources:
                     el('o').className='out '+(res.status<400?'success':'error');
                     el('o').textContent=JSON.stringify(res.body,null,2);
                   }catch(e){el('o').className='out error';el('o').textContent='Network error: '+e.message}
+                }
+                // Render the completion-verification result as a readable checklist.
+                function fmtVerification(v){
+                  if(!v)return 'No verification data returned.';
+                  if(v.error)return 'Verification could not run:\n'+v.error;
+                  var lines=['Lab completion: '+v.passed+'/'+v.total+' checks passed ('+v.percent+'%)',''];
+                  (v.results||[]).forEach(function(r){
+                    var mark=r.passed?'[PASS]':(r.manual?'[MANUAL]':'[FAIL]');
+                    lines.push(mark+' '+r.title);
+                    if(r.detail)lines.push('       '+r.detail);
+                    if(!r.passed&&r.hint)lines.push('       hint: '+r.hint);
+                  });
+                  if(v.percent===100)lines.push('','All checks passed - lab complete!');
+                  return lines.join('\n');
+                }
+                // Verify completion: runs the AI-generated checks against the
+                // student's sandbox account and shows pass/fail per check.
+                async function verify(){
+                  if(!lastId){
+                    var entered=prompt('Enter your lab id (looks like ailab-xxxxxxxx) to verify:');
+                    if(!entered)return;
+                    lastId=entered.trim();localStorage.lastLabId=lastId;
+                  }
+                  var o=el('o');o.className='out';
+                  o.textContent='Verifying your work in the sandbox account... (running completion checks, ~5-20s)';
+                  try{
+                    var res=await call('/ai-lab/'+encodeURIComponent(lastId)+'?verify=true');
+                    var v=res.body&&res.body.verification;
+                    var passedAll=v&&!v.error&&v.total>0&&v.percent===100;
+                    o.className='out '+((res.status<400&&!(v&&v.error))?(passedAll?'success':''):'error');
+                    o.textContent=fmtVerification(v);
+                  }catch(e){o.className='out error';o.textContent='Network error: '+e.message}
                 }
                 </script>
                 </body>

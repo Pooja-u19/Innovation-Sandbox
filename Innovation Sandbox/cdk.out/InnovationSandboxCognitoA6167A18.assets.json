@@ -1,16 +1,16 @@
 {
   "version": "48.0.0",
   "files": {
-    "05b8a783f7fdff00b46ae0b8f6264e3fc833ad7e07da1077b0f3eb3c60dd7f04": {
+    "a2fe475437dd58f12a960abbfdf19338599ea9edda9afdb29b295ca96f2b12ed": {
       "displayName": "InnovationSandboxCognitoA6167A18 Template",
       "source": {
         "path": "InnovationSandboxCognitoA6167A18.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-1df85a68": {
+        "current_account-current_region-aa469f0e": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "05b8a783f7fdff00b46ae0b8f6264e3fc833ad7e07da1077b0f3eb3c60dd7f04.json",
+          "objectKey": "a2fe475437dd58f12a960abbfdf19338599ea9edda9afdb29b295ca96f2b12ed.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

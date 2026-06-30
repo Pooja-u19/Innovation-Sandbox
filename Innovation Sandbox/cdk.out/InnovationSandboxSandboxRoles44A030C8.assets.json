@@ -1,16 +1,16 @@
 {
   "version": "48.0.0",
   "files": {
-    "29a5c7edf2ff4b307c8bd54e227bccadbfb0a32859b55b9385256553ed792601": {
+    "5fd1139c0cc6e18df95611775349fd8b81a3c4f422f8238f9912b5cab2a3d9a8": {
       "displayName": "InnovationSandboxSandboxRoles44A030C8 Template",
       "source": {
         "path": "InnovationSandboxSandboxRoles44A030C8.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-42a46460": {
+        "current_account-current_region-005025b9": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "29a5c7edf2ff4b307c8bd54e227bccadbfb0a32859b55b9385256553ed792601.json",
+          "objectKey": "5fd1139c0cc6e18df95611775349fd8b81a3c4f422f8238f9912b5cab2a3d9a8.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

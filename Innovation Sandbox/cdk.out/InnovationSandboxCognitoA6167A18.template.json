@@ -250,7 +250,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/2WPywrCMBBFv8V9OkoRxHVFl5aKa0nTKFOTTMlDkZB/t61WCq7uuY/FTA55voXVgj9dJpp7prCGePJc3FkfXaLium44xH0wwiMZVlzNnEtpNTrXu8SQa4gVKTkUo5akULzG3UiJCboZ9ATx7KQtidRQ/niCHWmOZl59k8kWCqXx88F/crAUupRYJR0FK8arjsF3wSdmqJHQuuUjX8Omf791iJkNxqOWUH30DSG0VY8bAQAA"
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/2WOuw7CMAxFv4U9NSUbMwhGqiJmFNKADIld5QFCUf4dUSiqxHSP77mDJUi5hHqmHqHS3a2yeIK8j0rfhHqEY7bKnToFeZNIR2QSqzNNuTHeYQjIVAQqB7lla95iyIYt6uewG6gIzRfCyJAPwfiG2b7lj0dYs1NIU/VtxnNl0VCcDv6brefUlyJaEzh5PXy1S7FPsQjizsA1zO9SglxAPbsGxMoniugMtJ98AbDBhLUcAQAA"
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Cognito/CDKMetadata/Default"

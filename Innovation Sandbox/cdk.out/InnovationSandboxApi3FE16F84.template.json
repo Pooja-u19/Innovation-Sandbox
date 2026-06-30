@@ -249,6 +249,64 @@
         "dynamodb:GetItem",
         "dynamodb:Scan",
         "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "LabProgressTableE9D770F9",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "LabProgressTableE9D770F9",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoursesTable3F79D98E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
         "dynamodb:DescribeTable"
        ],
        "Effect": "Allow",
@@ -292,6 +350,16 @@
        "Resource": "*"
       },
       {
+       "Action": [
+        "ssm:SendCommand",
+        "ssm:GetCommandInvocation",
+        "ssm:ListCommandInvocations",
+        "ssm:DescribeInstanceInformation"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
        "Action": "iam:PassRole",
        "Condition": {
         "StringEquals": {
@@ -325,25 +393,6 @@
        "Resource": {
         "Fn::GetAtt": [
          "AssignmentsTableBD53780E",
-         "Arn"
-        ]
-       }
-      },
-      {
-       "Action": [
-        "dynamodb:BatchGetItem",
-        "dynamodb:GetRecords",
-        "dynamodb:GetShardIterator",
-        "dynamodb:Query",
-        "dynamodb:GetItem",
-        "dynamodb:Scan",
-        "dynamodb:ConditionCheckItem",
-        "dynamodb:DescribeTable"
-       ],
-       "Effect": "Allow",
-       "Resource": {
-        "Fn::GetAtt": [
-         "CoursesTable3F79D98E",
          "Arn"
         ]
        }
@@ -441,7 +490,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles sandbox provisioning requests",
     "Environment": {
@@ -480,7 +529,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/ProvisionHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -492,7 +541,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles sandbox inventory queries",
     "Environment": {
@@ -525,7 +574,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/InventoryHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -537,7 +586,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles lease extension requests",
     "Environment": {
@@ -570,7 +619,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/ExtensionHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -582,7 +631,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles budget alert notifications",
     "Environment": {
@@ -615,7 +664,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/BudgetAlertHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -664,7 +713,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles scheduled sandbox cleanup",
     "Environment": {
@@ -697,7 +746,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/CleanupHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -709,7 +758,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles sandbox request approval workflow",
     "Environment": {
@@ -751,7 +800,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/RequestHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -763,7 +812,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles settings and domain management",
     "Environment": {
@@ -790,7 +839,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/SettingsHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -802,7 +851,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles user management for admins",
     "Environment": {
@@ -829,7 +878,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/UserHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -841,7 +890,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles SCP template management",
     "Environment": {
@@ -868,7 +917,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/SCPHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -880,7 +929,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "AI-powered SCP generation and validation",
     "Handler": "src/handlers/scp-ai-handler.handler",
@@ -900,7 +949,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/SCPAIHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -936,7 +985,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles course management and AI generation",
     "Environment": {
@@ -963,7 +1012,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/CourseHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -992,6 +1041,108 @@
     "aws:cdk:path": "InnovationSandbox/Api/LabsTable/Resource"
    }
   },
+  "LabProgressTableE9D770F9": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "userId",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "progressKey",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "courseId",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "GlobalSecondaryIndexes": [
+     {
+      "IndexName": "CourseIndex",
+      "KeySchema": [
+       {
+        "AttributeName": "courseId",
+        "KeyType": "HASH"
+       },
+       {
+        "AttributeName": "userId",
+        "KeyType": "RANGE"
+       }
+      ],
+      "Projection": {
+       "ProjectionType": "ALL"
+      }
+     }
+    ],
+    "KeySchema": [
+     {
+      "AttributeName": "userId",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "progressKey",
+      "KeyType": "RANGE"
+     }
+    ],
+    "TableName": "LabProgress"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/LabProgressTable/Resource"
+   }
+  },
+  "LabInstanceRole5CFD628A": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Description": "Allows lab EC2 instances to be managed/graded via SSM Run Command",
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AmazonSSMManagedInstanceCore"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/LabInstanceRole/Resource"
+   }
+  },
+  "LabInstanceProfile": {
+   "Type": "AWS::IAM::InstanceProfile",
+   "Properties": {
+    "Roles": [
+     {
+      "Ref": "LabInstanceRole5CFD628A"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/LabInstanceProfile"
+   }
+  },
   "LabHandler3CAC03CB": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
@@ -999,9 +1150,9 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
-    "Description": "Handles lab environment provisioning in sandboxes",
+    "Description": "Handles lab environment provisioning and completion grading in sandboxes",
     "Environment": {
      "Variables": {
       "LABS_TABLE_NAME": {
@@ -1009,6 +1160,18 @@
       },
       "SANDBOX_TABLE_NAME": {
        "Fn::ImportValue": "InnovationSandboxDynamoDB5D56F72B:ExportsOutputRefSandboxState872E3ED6ABECCB15"
+      },
+      "LAB_PROGRESS_TABLE_NAME": {
+       "Ref": "LabProgressTableE9D770F9"
+      },
+      "COURSES_TABLE_NAME": {
+       "Ref": "CoursesTable3F79D98E"
+      },
+      "LAB_INSTANCE_PROFILE_ARN": {
+       "Fn::GetAtt": [
+        "LabInstanceProfile",
+        "Arn"
+       ]
       }
      }
     },
@@ -1029,7 +1192,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/LabHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1041,7 +1204,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Syncs lab EC2 instance status to DynamoDB on schedule",
     "Environment": {
@@ -1071,7 +1234,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/LabStatusSyncHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1107,7 +1270,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Handles course assignments to users",
     "Environment": {
@@ -1137,7 +1300,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/AssignmentHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1149,7 +1312,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Generates usage reports per user",
     "Environment": {
@@ -1176,7 +1339,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/UsageReportHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1212,7 +1375,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0.zip"
+     "S3Key": "ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016.zip"
     },
     "Description": "Tracks user login events",
     "Environment": {
@@ -1239,7 +1402,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/LoginTrackingHandler/Resource",
-    "aws:asset:path": "asset.215d05e80e7ebab722b2f44a2622c1de35364f6c7d782af3e795ea44396751f0",
+    "aws:asset:path": "asset.ac61adc30d1cb4d0e60fc43502572a0ebcac1e5b6100e9175830daaedd0a1016",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1309,7 +1472,7 @@
     "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Account"
    }
   },
-  "SandboxApiDeploymentCF54272D844e74cd868cfec46d4872e1760d8aa7": {
+  "SandboxApiDeploymentCF54272D20a2e047a2b83306c54a33900de26040": {
    "Type": "AWS::ApiGateway::Deployment",
    "Properties": {
     "Description": "API for Innovation Sandbox self-service operations",
@@ -1342,6 +1505,9 @@
     "SandboxApiadminloginsOPTIONS2CBCA5DD",
     "SandboxApiadminloginsD421D322",
     "SandboxApiadminOPTIONS1E241561",
+    "SandboxApiadminprogressGETE87B1F88",
+    "SandboxApiadminprogressOPTIONS2EFCF647",
+    "SandboxApiadminprogress8569A647",
     "SandboxApiadminrequestsidapproveOPTIONSD1602767",
     "SandboxApiadminrequestsidapprovePOSTB040AA00",
     "SandboxApiadminrequestsidapprove36A3A82C",
@@ -1417,6 +1583,9 @@
     "SandboxApilabsidDELETE2D5B5A56",
     "SandboxApilabsidGET4AA7DC26",
     "SandboxApilabsidOPTIONS8F8640E0",
+    "SandboxApilabsidprogressGETDC85FE13",
+    "SandboxApilabsidprogressOPTIONS80F2ACF9",
+    "SandboxApilabsidprogress8B1ED08D",
     "SandboxApilabsid5DA5398B",
     "SandboxApilabsidstartOPTIONSBB0FDC1C",
     "SandboxApilabsidstartPOST89824F37",
@@ -1424,6 +1593,9 @@
     "SandboxApilabsidstopOPTIONSF2F8B7AF",
     "SandboxApilabsidstopPOSTC8CF6E79",
     "SandboxApilabsidstopE5AEC0C2",
+    "SandboxApilabsidverifyOPTIONSA45740D8",
+    "SandboxApilabsidverifyPOST34A2B227",
+    "SandboxApilabsidverify1ACF9673",
     "SandboxApilabsidwhitelistOPTIONSE8DC0D3E",
     "SandboxApilabsidwhitelistPOST6F46A73A",
     "SandboxApilabsidwhitelist2550B56B",
@@ -1474,7 +1646,7 @@
    "Type": "AWS::ApiGateway::Stage",
    "Properties": {
     "DeploymentId": {
-     "Ref": "SandboxApiDeploymentCF54272D844e74cd868cfec46d4872e1760d8aa7"
+     "Ref": "SandboxApiDeploymentCF54272D20a2e047a2b83306c54a33900de26040"
     },
     "MethodSettings": [
      {
@@ -7217,6 +7389,194 @@
     "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/courses/POST/Resource"
    }
   },
+  "SandboxApiadminprogress8569A647": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "SandboxApiadmin0521E82A"
+    },
+    "PathPart": "progress",
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/progress/Resource"
+   }
+  },
+  "SandboxApiadminprogressOPTIONS2EFCF647": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-User-Id'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "SandboxApiadminprogress8569A647"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/progress/OPTIONS/Resource"
+   }
+  },
+  "SandboxApiadminprogressGETApiPermissionInnovationSandboxApiSandboxApi102F36BAGETadminprogressA1242407": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/",
+       {
+        "Ref": "SandboxApiDeploymentStageprod678B0A19"
+       },
+       "/GET/admin/progress"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.GET..admin.progress"
+   }
+  },
+  "SandboxApiadminprogressGETApiPermissionTestInnovationSandboxApiSandboxApi102F36BAGETadminprogress039C1720": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/test-invoke-stage/GET/admin/progress"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.GET..admin.progress"
+   }
+  },
+  "SandboxApiadminprogressGETE87B1F88": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "LabHandler3CAC03CB",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "SandboxApiadminprogress8569A647"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/Resource"
+   }
+  },
   "SandboxApiadminassignmentsAFAA8E37": {
    "Type": "AWS::ApiGateway::Resource",
    "Properties": {
@@ -9534,6 +9894,382 @@
     "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/whitelist/POST/Resource"
    }
   },
+  "SandboxApilabsidverify1ACF9673": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "SandboxApilabsid5DA5398B"
+    },
+    "PathPart": "verify",
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/Resource"
+   }
+  },
+  "SandboxApilabsidverifyOPTIONSA45740D8": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-User-Id'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "SandboxApilabsidverify1ACF9673"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/OPTIONS/Resource"
+   }
+  },
+  "SandboxApilabsidverifyPOSTApiPermissionInnovationSandboxApiSandboxApi102F36BAPOSTlabsidverifyFEF534B4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/",
+       {
+        "Ref": "SandboxApiDeploymentStageprod678B0A19"
+       },
+       "/POST/labs/*/verify"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.POST..labs.{id}.verify"
+   }
+  },
+  "SandboxApilabsidverifyPOSTApiPermissionTestInnovationSandboxApiSandboxApi102F36BAPOSTlabsidverify2FDF21B1": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/test-invoke-stage/POST/labs/*/verify"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.POST..labs.{id}.verify"
+   }
+  },
+  "SandboxApilabsidverifyPOST34A2B227": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "LabHandler3CAC03CB",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "SandboxApilabsidverify1ACF9673"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/Resource"
+   }
+  },
+  "SandboxApilabsidprogress8B1ED08D": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "SandboxApilabsid5DA5398B"
+    },
+    "PathPart": "progress",
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/Resource"
+   }
+  },
+  "SandboxApilabsidprogressOPTIONS80F2ACF9": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-User-Id'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "SandboxApilabsidprogress8B1ED08D"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/OPTIONS/Resource"
+   }
+  },
+  "SandboxApilabsidprogressGETApiPermissionInnovationSandboxApiSandboxApi102F36BAGETlabsidprogress5016C330": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/",
+       {
+        "Ref": "SandboxApiDeploymentStageprod678B0A19"
+       },
+       "/GET/labs/*/progress"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.GET..labs.{id}.progress"
+   }
+  },
+  "SandboxApilabsidprogressGETApiPermissionTestInnovationSandboxApiSandboxApi102F36BAGETlabsidprogressC6326B74": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LabHandler3CAC03CB",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "SandboxApi3C9D98FF"
+       },
+       "/test-invoke-stage/GET/labs/*/progress"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.GET..labs.{id}.progress"
+   }
+  },
+  "SandboxApilabsidprogressGETDC85FE13": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "LabHandler3CAC03CB",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "SandboxApilabsidprogress8B1ED08D"
+    },
+    "RestApiId": {
+     "Ref": "SandboxApi3C9D98FF"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/Resource"
+   }
+  },
   "SandboxApilabsidGETApiPermissionInnovationSandboxApiSandboxApi102F36BAGETlabsid2CA7A05C": {
    "Type": "AWS::Lambda::Permission",
    "Properties": {
@@ -11109,7 +11845,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/2WRwU7DMAyGn4V7FlBBQhw7EJwQ04DzlKam89bGVZwwlSrvjptubBInf7+d2L+TQhfFg765Mgde2Hq/aLHS43swdq8ktRnRdHpcUwvq8cvluKIW7TDJmZJqTVfVRo/P0dmA5KbaJa/Ad8gsKim+3RhmCKzLKYjWy2j3EJaGQbFjmR4rth770/VLnVQ9ONNRLS4/TDXbypCU6bExAQ5mEMfAoewxmz5jaS1FF9QT9C0NHQhK9kLJ4k1uOYNcpegtZG+vELZUT8UjnarHITO/zA5E9+Q41/6lqHEY6JPBr4haLqO08/gDPnv8UymdR+THmkyha6ZTbzH0MSTlqAa94+vv4k7fyzfuGHHhZUfsQK/n+AvIJ0QN4wEAAA=="
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/2WQQU/DMAyFfwv3LIzuxLEDgTggqg7OU5p6nbc0rmKHqVT976jpxiZx8vf8nPglmc6yR728Myde2Pq4cFjpYSPGHpU58XZA0+qhJAfqaedTLcih7Sd5pTfPYryFItAOHYzKmbaqjR5eoreC5KehWy4gtMiM5EfFq61hBmGdT0XxSq+jPYKsDYNiz3rYxIptwO5y/FaPqu69aamu9PBpqjlpglGZDhsjcDK9HkpgyTtM77hibi1FL+oZOkd9C16m7o3aiGnSlTOUwBSDhZTtHWRP9WSe6eKel8z8OicogTvynLx/LWo8Cn0xhILIcR5lTwF/IKSMf2ocryvSZ02h0DfT1EeULsqoPNWgD3z/nWU6e9DLuwMjLkL0gi3ocq6/SpMpQPcBAAA="
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/Api/CDKMetadata/Default"

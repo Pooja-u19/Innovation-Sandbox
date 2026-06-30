@@ -19,6 +19,7 @@ const {
   DescribeStacksCommand,
   DeleteStackCommand,
   ValidateTemplateCommand,
+  ListStacksCommand,
 } = require('@aws-sdk/client-cloudformation');
 const { STSClient, AssumeRoleCommand } = require('@aws-sdk/client-sts');
 // Option B: IAM client used to attach per-lab inline policies to
@@ -28,7 +29,7 @@ const {
   PutRolePolicyCommand,
   DeleteRolePolicyCommand,
 } = require('@aws-sdk/client-iam');
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBClient, ListTablesCommand } = require('@aws-sdk/client-dynamodb');
 const {
   DynamoDBDocumentClient,
   GetCommand,
@@ -37,6 +38,16 @@ const {
   ScanCommand,
   QueryCommand,
 } = require('@aws-sdk/lib-dynamodb');
+// --- Lab completion verification ("did the student finish the lab?") ---
+// Read-only clients used to inspect the student's sandbox account against
+// AI-generated completion checks. All bundled in the Lambda Node 20 runtime.
+const { S3Client, ListBucketsCommand, ListObjectsV2Command, GetBucketVersioningCommand } = require('@aws-sdk/client-s3');
+const { EC2Client, DescribeInstancesCommand, DescribeVpcsCommand } = require('@aws-sdk/client-ec2');
+const { LambdaClient, ListFunctionsCommand } = require('@aws-sdk/client-lambda');
+const { RDSClient, DescribeDBInstancesCommand } = require('@aws-sdk/client-rds');
+const { SNSClient, ListTopicsCommand } = require('@aws-sdk/client-sns');
+const { SQSClient, ListQueuesCommand } = require('@aws-sdk/client-sqs');
+const { CloudWatchLogsClient, DescribeLogGroupsCommand } = require('@aws-sdk/client-cloudwatch-logs');
 
 const bedrock = new BedrockRuntimeClient({});
 const sts = new STSClient({});
@@ -545,6 +556,284 @@ async function refreshStackStatus(lab) {
   return lab;
 }
 
+// ===================================================================
+// LAB COMPLETION VERIFICATION ("cross-validation")
+// ===================================================================
+// Flow: when a lab is created we ask Bedrock to read the lab document and
+// produce a list of objective, machine-checkable completion criteria. At
+// verify time we assume into the student's sandbox (read-only) and run each
+// check against their real AWS resources, returning pass/fail per check.
+
+// Supported check types the engine knows how to execute. The system prompt
+// below constrains Bedrock to ONLY emit these types so every generated check
+// is runnable. Anything else is reported as "manual review".
+const SUPPORTED_CHECK_TYPES = [
+  's3_bucket_exists', 's3_object_exists', 'ec2_instance_running',
+  'ec2_instance_exists', 'vpc_exists', 'lambda_function_exists',
+  'dynamodb_table_exists', 'rds_instance_available', 'sns_topic_exists',
+  'sqs_queue_exists', 'log_group_exists', 'cfn_stack_complete',
+];
+
+const CHECKS_SYSTEM_PROMPT =
+  'You are an AWS lab grader. Read the lab document (a problem statement a ' +
+  'student must complete by building AWS resources) and output ONLY a JSON ' +
+  'object describing objective completion checks. Format:\n' +
+  '{"checks":[{"id":"chk1","title":"short human label","type":"<one supported type>",' +
+  '"params":{...},"hint":"what the student should do to pass"}]}\n\n' +
+  'Use ONLY these check types and params:\n' +
+  '- s3_bucket_exists {nameContains?, exactName?, minObjects?}\n' +
+  '- s3_bucket_versioning_enabled {nameContains?, exactName?}\n' +
+  '- s3_object_exists {bucketNameContains?, exactBucket?, keyContains?, minObjects?}\n' +
+  '- ec2_instance_running {minCount?, instanceType?, nameContains?}\n' +
+  '- ec2_instance_exists {minCount?, nameContains?}\n' +
+  '- vpc_exists {minCount?, excludeDefault?}\n' +
+  '- lambda_function_exists {nameContains?}\n' +
+  '- dynamodb_table_exists {nameContains?, exactName?}\n' +
+  '- rds_instance_available {minCount?, engine?}\n' +
+  '- sns_topic_exists {nameContains?}\n' +
+  '- sqs_queue_exists {nameContains?}\n' +
+  '- log_group_exists {nameContains?}\n' +
+  '- cfn_stack_complete {nameContains?}\n\n' +
+  'Rules: derive checks ONLY from what the lab asks the student to build. ' +
+  'Prefer 3-8 checks. Keep params loose (use nameContains over exactName ' +
+  'unless the doc gives an exact name) so reasonable student naming still ' +
+  'passes. Do NOT require objects in a bucket (minObjects or s3_object_exists) ' +
+  'UNLESS the lab EXPLICITLY says to upload, put, or store files/objects — ' +
+  'creating or configuring a bucket does NOT require any objects. For ' +
+  '"enable versioning" use s3_bucket_versioning_enabled, never minObjects. ' +
+  'Each check must test exactly ONE requirement. Do not invent resources the ' +
+  'lab does not ask for. Return JSON only.';
+
+// Ask Bedrock to derive completion checks from the lab document.
+async function generateChecks(document, prompt, labId) {
+  const command = new InvokeModelCommand({
+    modelId: MODEL_ID,
+    contentType: 'application/json',
+    accept: 'application/json',
+    body: JSON.stringify({
+      anthropic_version: 'bedrock-2023-05-31',
+      max_tokens: 1500,
+      temperature: 0.1,
+      system: CHECKS_SYSTEM_PROMPT,
+      messages: [{
+        role: 'user',
+        content: 'LAB DOCUMENT:\n' + document +
+          (prompt ? '\n\nSTUDENT REQUEST: ' + prompt : '') +
+          '\n\nLab id: ' + labId + '. Return the JSON checks object now.',
+      }],
+    }),
+  });
+  const out = await bedrock.send(command);
+  const body = JSON.parse(new TextDecoder().decode(out.body));
+  const text = (body.content && body.content[0] && body.content[0].text) || '';
+  const parsed = extractJSON(text);
+  if (!parsed || !Array.isArray(parsed.checks)) {
+    throw new Error('AI did not return a usable checks list');
+  }
+  // Normalize + cap to 15 to bound execution time.
+  return parsed.checks.slice(0, 15).map((c, i) => ({
+    id: c.id || ('chk' + (i + 1)),
+    title: String(c.title || c.description || ('Check ' + (i + 1))).slice(0, 200),
+    type: String(c.type || 'unknown'),
+    params: (c.params && typeof c.params === 'object') ? c.params : {},
+    hint: c.hint ? String(c.hint).slice(0, 300) : undefined,
+  }));
+}
+
+function ci(haystack, needle) {
+  if (!needle) return true; // empty matcher = wildcard
+  return String(haystack || '').toLowerCase().indexOf(String(needle).toLowerCase()) !== -1;
+}
+
+function makeClients(creds) {
+  const cfg = { credentials: creds };
+  return {
+    s3: new S3Client(cfg),
+    ec2: new EC2Client(cfg),
+    lambda: new LambdaClient(cfg),
+    ddb: new DynamoDBClient(cfg),
+    rds: new RDSClient(cfg),
+    sns: new SNSClient(cfg),
+    sqs: new SQSClient(cfg),
+    logs: new CloudWatchLogsClient(cfg),
+    cfn: new CloudFormationClient(cfg),
+  };
+}
+
+// Execute a single check. Returns { passed, detail, manual? }.
+async function runOneCheck(clients, check) {
+  const p = check.params || {};
+  switch (check.type) {
+    case 's3_bucket_exists': {
+      const out = await clients.s3.send(new ListBucketsCommand({}));
+      let names = (out.Buckets || []).map((b) => b.Name);
+      if (p.exactName) names = names.filter((n) => n === p.exactName);
+      else if (p.nameContains) names = names.filter((n) => ci(n, p.nameContains));
+      if (names.length === 0) return { passed: false, detail: 'No matching S3 bucket found' };
+      if (p.minObjects) {
+        try {
+          const objs = await clients.s3.send(new ListObjectsV2Command({ Bucket: names[0], MaxKeys: 1000 }));
+          const count = objs.KeyCount || 0;
+          return { passed: count >= p.minObjects, detail: 'Bucket ' + names[0] + ' has ' + count + ' object(s)' };
+        } catch (e) { return { passed: false, detail: 'Bucket ' + names[0] + ' found but could not list objects: ' + (e.message || e) }; }
+      }
+      return { passed: true, detail: 'Found bucket ' + names[0] };
+    }
+    case 's3_bucket_versioning_enabled': {
+      const out = await clients.s3.send(new ListBucketsCommand({}));
+      let names = (out.Buckets || []).map((b) => b.Name);
+      if (p.exactName) names = names.filter((n) => n === p.exactName);
+      else if (p.nameContains) names = names.filter((n) => ci(n, p.nameContains));
+      if (names.length === 0) return { passed: false, detail: 'No matching S3 bucket found' };
+      for (const bucket of names) {
+        try {
+          const v = await clients.s3.send(new GetBucketVersioningCommand({ Bucket: bucket }));
+          if (v.Status === 'Enabled') return { passed: true, detail: 'Bucket ' + bucket + ' has versioning enabled' };
+        } catch (e) { /* try next matching bucket */ }
+      }
+      return { passed: false, detail: 'Matching bucket found, but versioning is not enabled on it' };
+    }
+    case 's3_object_exists': {
+      const out = await clients.s3.send(new ListBucketsCommand({}));
+      let names = (out.Buckets || []).map((b) => b.Name);
+      if (p.exactBucket) names = names.filter((n) => n === p.exactBucket);
+      else if (p.bucketNameContains) names = names.filter((n) => ci(n, p.bucketNameContains));
+      const need = p.minObjects || 1;
+      for (const bucket of names) {
+        try {
+          const objs = await clients.s3.send(new ListObjectsV2Command({ Bucket: bucket, MaxKeys: 1000 }));
+          let keys = (objs.Contents || []).map((o) => o.Key);
+          if (p.keyContains) keys = keys.filter((k) => ci(k, p.keyContains));
+          if (keys.length >= need) return { passed: true, detail: bucket + ' has ' + keys.length + ' matching object(s)' };
+        } catch (e) { /* skip buckets we can't read (region) */ }
+      }
+      return { passed: false, detail: 'No matching object found in candidate bucket(s)' };
+    }
+    case 'ec2_instance_running':
+    case 'ec2_instance_exists': {
+      const out = await clients.ec2.send(new DescribeInstancesCommand({ MaxResults: 1000 }));
+      let instances = [];
+      for (const r of (out.Reservations || [])) for (const inst of (r.Instances || [])) instances.push(inst);
+      const wantRunning = check.type === 'ec2_instance_running';
+      instances = instances.filter((inst) => {
+        const state = inst.State && inst.State.Name;
+        if (wantRunning) { if (state !== 'running') return false; }
+        else if (state === 'terminated') return false;
+        if (p.instanceType && inst.InstanceType !== p.instanceType) return false;
+        if (p.nameContains) {
+          const nameTag = (inst.Tags || []).find((t) => t.Key === 'Name');
+          if (!ci(nameTag && nameTag.Value, p.nameContains)) return false;
+        }
+        return true;
+      });
+      const min = p.minCount || 1;
+      return { passed: instances.length >= min, detail: instances.length + ' matching instance(s) (need ' + min + ')' };
+    }
+    case 'vpc_exists': {
+      const out = await clients.ec2.send(new DescribeVpcsCommand({}));
+      let vpcs = out.Vpcs || [];
+      if (p.excludeDefault) vpcs = vpcs.filter((v) => !v.IsDefault);
+      const min = p.minCount || 1;
+      return { passed: vpcs.length >= min, detail: vpcs.length + ' VPC(s) (need ' + min + ')' };
+    }
+    case 'lambda_function_exists': {
+      const out = await clients.lambda.send(new ListFunctionsCommand({ MaxItems: 50 }));
+      let fns = (out.Functions || []).map((f) => f.FunctionName);
+      if (p.nameContains) fns = fns.filter((n) => ci(n, p.nameContains));
+      return { passed: fns.length > 0, detail: fns.length + ' matching Lambda function(s)' };
+    }
+    case 'dynamodb_table_exists': {
+      const out = await clients.ddb.send(new ListTablesCommand({ Limit: 100 }));
+      let tables = out.TableNames || [];
+      if (p.exactName) tables = tables.filter((n) => n === p.exactName);
+      else if (p.nameContains) tables = tables.filter((n) => ci(n, p.nameContains));
+      return { passed: tables.length > 0, detail: tables.length + ' matching DynamoDB table(s)' };
+    }
+    case 'rds_instance_available': {
+      const out = await clients.rds.send(new DescribeDBInstancesCommand({}));
+      let dbs = out.DBInstances || [];
+      dbs = dbs.filter((d) => d.DBInstanceStatus === 'available');
+      if (p.engine) dbs = dbs.filter((d) => ci(d.Engine, p.engine));
+      const min = p.minCount || 1;
+      return { passed: dbs.length >= min, detail: dbs.length + ' available RDS instance(s) (need ' + min + ')' };
+    }
+    case 'sns_topic_exists': {
+      const out = await clients.sns.send(new ListTopicsCommand({}));
+      let arns = (out.Topics || []).map((t) => t.TopicArn);
+      if (p.nameContains) arns = arns.filter((a) => ci(a, p.nameContains));
+      return { passed: arns.length > 0, detail: arns.length + ' matching SNS topic(s)' };
+    }
+    case 'sqs_queue_exists': {
+      const out = await clients.sqs.send(new ListQueuesCommand({}));
+      let urls = out.QueueUrls || [];
+      if (p.nameContains) urls = urls.filter((u) => ci(u, p.nameContains));
+      return { passed: urls.length > 0, detail: urls.length + ' matching SQS queue(s)' };
+    }
+    case 'log_group_exists': {
+      const out = await clients.logs.send(new DescribeLogGroupsCommand({ limit: 50 }));
+      let groups = (out.logGroups || []).map((g) => g.logGroupName);
+      if (p.nameContains) groups = groups.filter((n) => ci(n, p.nameContains));
+      return { passed: groups.length > 0, detail: groups.length + ' matching log group(s)' };
+    }
+    case 'cfn_stack_complete': {
+      const out = await clients.cfn.send(new ListStacksCommand({
+        StackStatusFilter: ['CREATE_COMPLETE', 'UPDATE_COMPLETE', 'UPDATE_ROLLBACK_COMPLETE'],
+      }));
+      let stacks = (out.StackSummaries || []).map((s) => s.StackName);
+      if (p.nameContains) stacks = stacks.filter((n) => ci(n, p.nameContains));
+      return { passed: stacks.length > 0, detail: stacks.length + ' completed stack(s)' };
+    }
+    default:
+      return { passed: false, detail: 'Unsupported check type "' + check.type + '" — needs manual review', manual: true };
+  }
+}
+
+// Verify a lab: ensure checks exist (generate from the doc if missing),
+// assume read-only into the sandbox, run every check, persist + return.
+async function verifyLab(lab) {
+  let checks = lab.checks;
+  if (!checks || !checks.length) {
+    try {
+      checks = await generateChecks(lab.documentExcerpt || '', lab.prompt || '', lab.id);
+      lab.checks = checks;
+      await saveLab(lab);
+    } catch (err) {
+      return { lab, verification: { error: 'Could not generate completion checks: ' + (err.message || String(err)), results: [], passed: 0, total: 0, percent: 0 } };
+    }
+  }
+
+  const isPerms = lab.mode === 'permissions-only';
+  const primary = isPerms ? PERMS_DEPLOYER_ROLE_NAME : DEPLOYER_ROLE_NAME;
+  const fallback = isPerms ? DUAL_PERMS_DEPLOYER_ROLE_NAME : DUAL_DEPLOYER_ROLE_NAME;
+  let creds;
+  try {
+    const r = await assumeWithFallback(lab.sandboxAccountId, primary, fallback);
+    creds = r.credentials;
+  } catch (err) {
+    return { lab, verification: { error: 'Could not access the sandbox account to verify. The deployer role may lack read permissions (update the Blueprint) or the lease may have ended. Original error: ' + (err.message || String(err)), results: [], passed: 0, total: checks.length, percent: 0 } };
+  }
+
+  const clients = makeClients(creds);
+  const results = [];
+  for (const chk of checks) {
+    let res;
+    try { res = await runOneCheck(clients, chk); }
+    catch (err) { res = { passed: false, detail: 'Check error: ' + (err.message || String(err)) }; }
+    results.push({
+      id: chk.id, title: chk.title, type: chk.type, hint: chk.hint,
+      passed: !!res.passed, detail: res.detail || '', manual: !!res.manual,
+    });
+  }
+  const passed = results.filter((r) => r.passed).length;
+  const total = results.length;
+  const percent = total ? Math.round((passed / total) * 100) : 0;
+  const verification = { passed, total, percent, results, verifiedAt: new Date().toISOString() };
+  lab.verification = verification;
+  lab.lastVerifiedAt = verification.verifiedAt;
+  await saveLab(lab);
+  return { lab, verification };
+}
+
 exports.handler = async (event) => {
   const method = event.httpMethod;
   const path = event.path;
@@ -702,6 +991,14 @@ exports.handler = async (event) => {
         // re-detecting which Blueprint the sandbox has.
         accessRoleName: accessRoleName,
       };
+      // Generate completion checks from the full lab document (best-effort —
+      // a failure here must not block lab creation; verify can regenerate).
+      try {
+        lab.checks = await generateChecks(document, prompt, id);
+      } catch (err) {
+        lab.checksError = err.message || String(err);
+        console.error('generateChecks failed (generate):', err);
+      }
       await saveLab(lab);
       return response(200, { lab });
     }
@@ -781,6 +1078,15 @@ exports.handler = async (event) => {
         status: 'granted',
         createdAt: new Date().toISOString(),
       };
+      // Generate completion checks from the lab document (best-effort).
+      // Most relevant for permissions-only labs, where the student builds
+      // the infrastructure by hand and we verify what they created.
+      try {
+        lab.checks = await generateChecks(document, prompt, id);
+      } catch (err) {
+        lab.checksError = err.message || String(err);
+        console.error('generateChecks failed (permissions):', err);
+      }
       await saveLab(lab);
       return response(200, { lab });
     }
@@ -795,6 +1101,11 @@ exports.handler = async (event) => {
     if (method === 'GET' && pathParams.id) {
       let lab = await getLab(pathParams.id);
       if (!lab) return response(404, { error: 'AI lab not found' });
+      // ?verify=true runs the completion checks against the sandbox account.
+      if (queryParams.verify === 'true') {
+        const v = await verifyLab(lab);
+        return response(200, { lab: v.lab, verification: v.verification });
+      }
       if (lab.status === 'deploying' || queryParams.refresh === 'true') {
         lab = await refreshStackStatus(lab);
       }

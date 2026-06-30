@@ -136,7 +136,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yWMQQrCMBBFz+I+GSUIxbUHUOoBJG1GmDaZSmdSFyF3N6Wrx38fngPnbnA5+Z/YMcw20gDlpX6cTVPvghuyCpQ+RzT3D++sJvo0BA9tP3FNJEIL1/1+ZP1mrYaXgDDJeXNX6Fp+EiK7ZlZKCP3BP39OUpN7AAAA"
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yXJMQ6DMAwAwLewJy711pkHUNEHVIEYyZCYCicwRPl7hZhuOATEF7SNO9VOfrWBRyif5KbVuFO/hQ6SpFCGHMh0s1xWE1wcvYNuljftkVV5k3p1n9Mvp2pk8wSLPg5EwCe0zaLMds+SOBIMt3+5uks5fAAAAA=="
    },
    "Metadata": {
     "aws:cdk:path": "InnovationSandbox/EventBridge/CDKMetadata/Default"

@@ -95,6 +95,35 @@ Resources:
                   - iam:ListRolePolicies
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabPermsRole"
 
+              # Lab completion verification ("did the student finish?").
+              # READ-ONLY across the verifiable services so the Hub Lambda can
+              # check what the student built in this sandbox. Used only by the
+              # Lambda (this role is not assumable by the student). No write,
+              # no IAM read of other principals — just resource discovery.
+              - Sid: LabVerificationReadOnly
+                Effect: Allow
+                Action:
+                  # Read-only wildcards so the grader can inspect resource
+                  # PROPERTIES (e.g. S3 versioning/encryption), not just
+                  # existence, without re-editing this Blueprint per check.
+                  - ec2:Describe*
+                  - s3:Get*
+                  - s3:List*
+                  - lambda:List*
+                  - lambda:Get*
+                  - dynamodb:List*
+                  - dynamodb:Describe*
+                  - rds:Describe*
+                  - sns:List*
+                  - sns:Get*
+                  - sqs:List*
+                  - sqs:Get*
+                  - logs:Describe*
+                  - logs:Get*
+                  - cloudformation:List*
+                  - cloudformation:Describe*
+                Resource: "*"
+
               # Hard deny rails - belt-and-suspenders, even if the policy
               # above somehow widened.
               - Sid: ExplicitDenyDangerous

@@ -1,16 +1,16 @@
 {
   "version": "48.0.0",
   "files": {
-    "bd0aa3c6270a5d226a351e8acb5619d07d77e0ddd53a9f75e84e9505f0304311": {
+    "eda43e77b3689aba55f40dd98e7b92c0ee33218e43a5ef7e9fec45d45bf82ca8": {
       "displayName": "InnovationSandboxEventBridgeA3F77409 Template",
       "source": {
         "path": "InnovationSandboxEventBridgeA3F77409.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-3c7d4520": {
+        "current_account-current_region-2088c92c": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "bd0aa3c6270a5d226a351e8acb5619d07d77e0ddd53a9f75e84e9505f0304311.json",
+          "objectKey": "eda43e77b3689aba55f40dd98e7b92c0ee33218e43a5ef7e9fec45d45bf82ca8.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

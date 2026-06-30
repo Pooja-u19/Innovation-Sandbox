@@ -1,0 +1,112 @@
+"use strict";
+/**
+ * Lease evaluation and extension logic for the Innovation Sandbox system
+ * Requirements: 4.1, 4.5, 5.1, 5.2, 5.3
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DEFAULT_MAX_EXTENSIONS = exports.LeaseEvaluationResult = void 0;
+exports.evaluateLease = evaluateLease;
+exports.extendLease = extendLease;
+const types_1 = require("./types");
+/**
+ * Result of lease evaluation
+ */
+var LeaseEvaluationResult;
+(function (LeaseEvaluationResult) {
+    LeaseEvaluationResult["OK"] = "OK";
+    LeaseEvaluationResult["CLEANUP_REQUIRED"] = "CLEANUP_REQUIRED";
+    LeaseEvaluationResult["REMINDER_REQUIRED"] = "REMINDER_REQUIRED";
+})(LeaseEvaluationResult || (exports.LeaseEvaluationResult = LeaseEvaluationResult = {}));
+/**
+ * Default maximum number of extensions allowed
+ */
+exports.DEFAULT_MAX_EXTENSIONS = 3;
+/**
+ * Number of days before expiration to trigger a reminder
+ */
+const REMINDER_DAYS_THRESHOLD = 7;
+/**
+ * Milliseconds in a day
+ */
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+/**
+ * Evaluates the lease status of a sandbox configuration.
+ *
+ * Returns:
+ * - CLEANUP_REQUIRED: when lease expired and status is ACTIVE
+ * - REMINDER_REQUIRED: when lease within 7 days and status is ACTIVE
+ * - OK: otherwise
+ *
+ * Requirements: 4.1, 4.5
+ *
+ * @param config - The SandboxConfiguration to evaluate
+ * @param currentTime - The current time to compare against lease expiration
+ * @returns LeaseEvaluationResult indicating the lease status
+ */
+function evaluateLease(config, currentTime) {
+    // Only evaluate active sandboxes
+    if (config.status !== types_1.SandboxStatus.ACTIVE) {
+        return LeaseEvaluationResult.OK;
+    }
+    const expirationTime = config.leaseExpirationDate.getTime();
+    const currentTimeMs = currentTime.getTime();
+    // Check if lease has expired
+    if (currentTimeMs >= expirationTime) {
+        return LeaseEvaluationResult.CLEANUP_REQUIRED;
+    }
+    // Check if lease is within 7 days of expiration
+    const daysUntilExpiration = (expirationTime - currentTimeMs) / MS_PER_DAY;
+    if (daysUntilExpiration <= REMINDER_DAYS_THRESHOLD) {
+        return LeaseEvaluationResult.REMINDER_REQUIRED;
+    }
+    return LeaseEvaluationResult.OK;
+}
+/**
+ * Extends the lease of a sandbox configuration by the specified number of days.
+ *
+ * Validates that:
+ * - extensionCount < maximum allowed extensions (configurable, default 3)
+ * - extensionDays is a positive integer
+ *
+ * If valid, calculates new leaseExpirationDate = current expiration + extension days
+ * and increments extensionCount.
+ *
+ * Requirements: 5.1, 5.2, 5.3
+ *
+ * @param config - The SandboxConfiguration to extend
+ * @param extensionDays - Number of days to extend the lease
+ * @param maxExtensions - Maximum number of extensions allowed (default: 3)
+ * @returns LeaseExtensionResult with updated configuration or rejection error
+ */
+function extendLease(config, extensionDays, maxExtensions = exports.DEFAULT_MAX_EXTENSIONS) {
+    // Validate extension count against maximum allowed
+    if (config.extensionCount >= maxExtensions) {
+        return {
+            success: false,
+            error: `Extension limit reached. Maximum allowed extensions: ${maxExtensions}, current count: ${config.extensionCount}`
+        };
+    }
+    // Validate extensionDays is a positive integer
+    if (!Number.isInteger(extensionDays) || extensionDays <= 0) {
+        return {
+            success: false,
+            error: `Extension days must be a positive integer. Received: ${extensionDays}`
+        };
+    }
+    // Calculate new lease expiration date
+    const currentExpirationMs = config.leaseExpirationDate.getTime();
+    const extensionMs = extensionDays * MS_PER_DAY;
+    const newExpirationDate = new Date(currentExpirationMs + extensionMs);
+    // Create updated configuration
+    const updatedConfig = {
+        ...config,
+        leaseExpirationDate: newExpirationDate,
+        extensionCount: config.extensionCount + 1,
+        updatedAt: new Date()
+    };
+    return {
+        success: true,
+        configuration: updatedConfig
+    };
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibGVhc2UuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi9zcmMvbGVhc2UudHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IjtBQUFBOzs7R0FHRzs7O0FBaURILHNDQXdCQztBQW1CRCxrQ0FzQ0M7QUFoSUQsbUNBQThEO0FBRTlEOztHQUVHO0FBQ0gsSUFBWSxxQkFJWDtBQUpELFdBQVkscUJBQXFCO0lBQy9CLGtDQUFTLENBQUE7SUFDVCw4REFBcUMsQ0FBQTtJQUNyQyxnRUFBdUMsQ0FBQTtBQUN6QyxDQUFDLEVBSlcscUJBQXFCLHFDQUFyQixxQkFBcUIsUUFJaEM7QUFTRDs7R0FFRztBQUNVLFFBQUEsc0JBQXNCLEdBQUcsQ0FBQyxDQUFDO0FBRXhDOztHQUVHO0FBQ0gsTUFBTSx1QkFBdUIsR0FBRyxDQUFDLENBQUM7QUFFbEM7O0dBRUc7QUFDSCxNQUFNLFVBQVUsR0FBRyxFQUFFLEdBQUcsRUFBRSxHQUFHLEVBQUUsR0FBRyxJQUFJLENBQUM7QUFFdkM7Ozs7Ozs7Ozs7Ozs7R0FhRztBQUNILFNBQWdCLGFBQWEsQ0FDM0IsTUFBNEIsRUFDNUIsV0FBaUI7SUFFakIsaUNBQWlDO0lBQ2pDLElBQUksTUFBTSxDQUFDLE1BQU0sS0FBSyxxQkFBYSxDQUFDLE1BQU0sRUFBRSxDQUFDO1FBQzNDLE9BQU8scUJBQXFCLENBQUMsRUFBRSxDQUFDO0lBQ2xDLENBQUM7SUFFRCxNQUFNLGNBQWMsR0FBRyxNQUFNLENBQUMsbUJBQW1CLENBQUMsT0FBTyxFQUFFLENBQUM7SUFDNUQsTUFBTSxhQUFhLEdBQUcsV0FBVyxDQUFDLE9BQU8sRUFBRSxDQUFDO0lBRTVDLDZCQUE2QjtJQUM3QixJQUFJLGFBQWEsSUFBSSxjQUFjLEVBQUUsQ0FBQztRQUNwQyxPQUFPLHFCQUFxQixDQUFDLGdCQUFnQixDQUFDO0lBQ2hELENBQUM7SUFFRCxnREFBZ0Q7SUFDaEQsTUFBTSxtQkFBbUIsR0FBRyxDQUFDLGNBQWMsR0FBRyxhQUFhLENBQUMsR0FBRyxVQUFVLENBQUM7SUFDMUUsSUFBSSxtQkFBbUIsSUFBSSx1QkFBdUIsRUFBRSxDQUFDO1FBQ25ELE9BQU8scUJBQXFCLENBQUMsaUJBQWlCLENBQUM7SUFDakQsQ0FBQztJQUVELE9BQU8scUJBQXFCLENBQUMsRUFBRSxDQUFDO0FBQ2xDLENBQUM7QUFFRDs7Ozs7Ozs7Ozs7Ozs7OztHQWdCRztBQUNILFNBQWdCLFdBQVcsQ0FDekIsTUFBNEIsRUFDNUIsYUFBcUIsRUFDckIsZ0JBQXdCLDhCQUFzQjtJQUU5QyxtREFBbUQ7SUFDbkQsSUFBSSxNQUFNLENBQUMsY0FBYyxJQUFJLGFBQWEsRUFBRSxDQUFDO1FBQzNDLE9BQU87WUFDTCxPQUFPLEVBQUUsS0FBSztZQUNkLEtBQUssRUFBRSx3REFBd0QsYUFBYSxvQkFBb0IsTUFBTSxDQUFDLGNBQWMsRUFBRTtTQUN4SCxDQUFDO0lBQ0osQ0FBQztJQUVELCtDQUErQztJQUMvQyxJQUFJLENBQUMsTUFBTSxDQUFDLFNBQVMsQ0FBQyxhQUFhLENBQUMsSUFBSSxhQUFhLElBQUksQ0FBQyxFQUFFLENBQUM7UUFDM0QsT0FBTztZQUNMLE9BQU8sRUFBRSxLQUFLO1lBQ2QsS0FBSyxFQUFFLHdEQUF3RCxhQUFhLEVBQUU7U0FDL0UsQ0FBQztJQUNKLENBQUM7SUFFRCxzQ0FBc0M7SUFDdEMsTUFBTSxtQkFBbUIsR0FBRyxNQUFNLENBQUMsbUJBQW1CLENBQUMsT0FBTyxFQUFFLENBQUM7SUFDakUsTUFBTSxXQUFXLEdBQUcsYUFBYSxHQUFHLFVBQVUsQ0FBQztJQUMvQyxNQUFNLGlCQUFpQixHQUFHLElBQUksSUFBSSxDQUFDLG1CQUFtQixHQUFHLFdBQVcsQ0FBQyxDQUFDO0lBRXRFLCtCQUErQjtJQUMvQixNQUFNLGFBQWEsR0FBeUI7UUFDMUMsR0FBRyxNQUFNO1FBQ1QsbUJBQW1CLEVBQUUsaUJBQWlCO1FBQ3RDLGNBQWMsRUFBRSxNQUFNLENBQUMsY0FBYyxHQUFHLENBQUM7UUFDekMsU0FBUyxFQUFFLElBQUksSUFBSSxFQUFFO0tBQ3RCLENBQUM7SUFFRixPQUFPO1FBQ0wsT0FBTyxFQUFFLElBQUk7UUFDYixhQUFhLEVBQUUsYUFBYTtLQUM3QixDQUFDO0FBQ0osQ0FBQyIsInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogTGVhc2UgZXZhbHVhdGlvbiBhbmQgZXh0ZW5zaW9uIGxvZ2ljIGZvciB0aGUgSW5ub3ZhdGlvbiBTYW5kYm94IHN5c3RlbVxuICogUmVxdWlyZW1lbnRzOiA0LjEsIDQuNSwgNS4xLCA1LjIsIDUuM1xuICovXG5cbmltcG9ydCB7IFNhbmRib3hDb25maWd1cmF0aW9uLCBTYW5kYm94U3RhdHVzIH0gZnJvbSAnLi90eXBlcyc7XG5cbi8qKlxuICogUmVzdWx0IG9mIGxlYXNlIGV2YWx1YXRpb25cbiAqL1xuZXhwb3J0IGVudW0gTGVhc2VFdmFsdWF0aW9uUmVzdWx0IHtcbiAgT0sgPSAnT0snLFxuICBDTEVBTlVQX1JFUVVJUkVEID0gJ0NMRUFOVVBfUkVRVUlSRUQnLFxuICBSRU1JTkRFUl9SRVFVSVJFRCA9ICdSRU1JTkRFUl9SRVFVSVJFRCdcbn1cblxuLyoqXG4gKiBSZXN1bHQgb2YgYSBsZWFzZSBleHRlbnNpb24gb3BlcmF0aW9uXG4gKi9cbmV4cG9ydCB0eXBlIExlYXNlRXh0ZW5zaW9uUmVzdWx0ID1cbiAgfCB7IHN1Y2Nlc3M6IHRydWU7IGNvbmZpZ3VyYXRpb246IFNhbmRib3hDb25maWd1cmF0aW9uIH1cbiAgfCB7IHN1Y2Nlc3M6IGZhbHNlOyBlcnJvcjogc3RyaW5nIH07XG5cbi8qKlxuICogRGVmYXVsdCBtYXhpbXVtIG51bWJlciBvZiBleHRlbnNpb25zIGFsbG93ZWRcbiAqL1xuZXhwb3J0IGNvbnN0IERFRkFVTFRfTUFYX0VYVEVOU0lPTlMgPSAzO1xuXG4vKipcbiAqIE51bWJlciBvZiBkYXlzIGJlZm9yZSBleHBpcmF0aW9uIHRvIHRyaWdnZXIgYSByZW1pbmRlclxuICovXG5jb25zdCBSRU1JTkRFUl9EQVlTX1RIUkVTSE9MRCA9IDc7XG5cbi8qKlxuICogTWlsbGlzZWNvbmRzIGluIGEgZGF5XG4gKi9cbmNvbnN0IE1TX1BFUl9EQVkgPSAyNCAqIDYwICogNjAgKiAxMDAwO1xuXG4vKipcbiAqIEV2YWx1YXRlcyB0aGUgbGVhc2Ugc3RhdHVzIG9mIGEgc2FuZGJveCBjb25maWd1cmF0aW9uLlxuICogXG4gKiBSZXR1cm5zOlxuICogLSBDTEVBTlVQX1JFUVVJUkVEOiB3aGVuIGxlYXNlIGV4cGlyZWQgYW5kIHN0YXR1cyBpcyBBQ1RJVkVcbiAqIC0gUkVNSU5ERVJfUkVRVUlSRUQ6IHdoZW4gbGVhc2Ugd2l0aGluIDcgZGF5cyBhbmQgc3RhdHVzIGlzIEFDVElWRVxuICogLSBPSzogb3RoZXJ3aXNlXG4gKiBcbiAqIFJlcXVpcmVtZW50czogNC4xLCA0LjVcbiAqIFxuICogQHBhcmFtIGNvbmZpZyAtIFRoZSBTYW5kYm94Q29uZmlndXJhdGlvbiB0byBldmFsdWF0ZVxuICogQHBhcmFtIGN1cnJlbnRUaW1lIC0gVGhlIGN1cnJlbnQgdGltZSB0byBjb21wYXJlIGFnYWluc3QgbGVhc2UgZXhwaXJhdGlvblxuICogQHJldHVybnMgTGVhc2VFdmFsdWF0aW9uUmVzdWx0IGluZGljYXRpbmcgdGhlIGxlYXNlIHN0YXR1c1xuICovXG5leHBvcnQgZnVuY3Rpb24gZXZhbHVhdGVMZWFzZShcbiAgY29uZmlnOiBTYW5kYm94Q29uZmlndXJhdGlvbixcbiAgY3VycmVudFRpbWU6IERhdGVcbik6IExlYXNlRXZhbHVhdGlvblJlc3VsdCB7XG4gIC8vIE9ubHkgZXZhbHVhdGUgYWN0aXZlIHNhbmRib3hlc1xuICBpZiAoY29uZmlnLnN0YXR1cyAhPT0gU2FuZGJveFN0YXR1cy5BQ1RJVkUpIHtcbiAgICByZXR1cm4gTGVhc2VFdmFsdWF0aW9uUmVzdWx0Lk9LO1xuICB9XG5cbiAgY29uc3QgZXhwaXJhdGlvblRpbWUgPSBjb25maWcubGVhc2VFeHBpcmF0aW9uRGF0ZS5nZXRUaW1lKCk7XG4gIGNvbnN0IGN1cnJlbnRUaW1lTXMgPSBjdXJyZW50VGltZS5nZXRUaW1lKCk7XG5cbiAgLy8gQ2hlY2sgaWYgbGVhc2UgaGFzIGV4cGlyZWRcbiAgaWYgKGN1cnJlbnRUaW1lTXMgPj0gZXhwaXJhdGlvblRpbWUpIHtcbiAgICByZXR1cm4gTGVhc2VFdmFsdWF0aW9uUmVzdWx0LkNMRUFOVVBfUkVRVUlSRUQ7XG4gIH1cblxuICAvLyBDaGVjayBpZiBsZWFzZSBpcyB3aXRoaW4gNyBkYXlzIG9mIGV4cGlyYXRpb25cbiAgY29uc3QgZGF5c1VudGlsRXhwaXJhdGlvbiA9IChleHBpcmF0aW9uVGltZSAtIGN1cnJlbnRUaW1lTXMpIC8gTVNfUEVSX0RBWTtcbiAgaWYgKGRheXNVbnRpbEV4cGlyYXRpb24gPD0gUkVNSU5ERVJfREFZU19USFJFU0hPTEQpIHtcbiAgICByZXR1cm4gTGVhc2VFdmFsdWF0aW9uUmVzdWx0LlJFTUlOREVSX1JFUVVJUkVEO1xuICB9XG5cbiAgcmV0dXJuIExlYXNlRXZhbHVhdGlvblJlc3VsdC5PSztcbn1cblxuLyoqXG4gKiBFeHRlbmRzIHRoZSBsZWFzZSBvZiBhIHNhbmRib3ggY29uZmlndXJhdGlvbiBieSB0aGUgc3BlY2lmaWVkIG51bWJlciBvZiBkYXlzLlxuICogXG4gKiBWYWxpZGF0ZXMgdGhhdDpcbiAqIC0gZXh0ZW5zaW9uQ291bnQgPCBtYXhpbXVtIGFsbG93ZWQgZXh0ZW5zaW9ucyAoY29uZmlndXJhYmxlLCBkZWZhdWx0IDMpXG4gKiAtIGV4dGVuc2lvbkRheXMgaXMgYSBwb3NpdGl2ZSBpbnRlZ2VyXG4gKiBcbiAqIElmIHZhbGlkLCBjYWxjdWxhdGVzIG5ldyBsZWFzZUV4cGlyYXRpb25EYXRlID0gY3VycmVudCBleHBpcmF0aW9uICsgZXh0ZW5zaW9uIGRheXNcbiAqIGFuZCBpbmNyZW1lbnRzIGV4dGVuc2lvbkNvdW50LlxuICogXG4gKiBSZXF1aXJlbWVudHM6IDUuMSwgNS4yLCA1LjNcbiAqIFxuICogQHBhcmFtIGNvbmZpZyAtIFRoZSBTYW5kYm94Q29uZmlndXJhdGlvbiB0byBleHRlbmRcbiAqIEBwYXJhbSBleHRlbnNpb25EYXlzIC0gTnVtYmVyIG9mIGRheXMgdG8gZXh0ZW5kIHRoZSBsZWFzZVxuICogQHBhcmFtIG1heEV4dGVuc2lvbnMgLSBNYXhpbXVtIG51bWJlciBvZiBleHRlbnNpb25zIGFsbG93ZWQgKGRlZmF1bHQ6IDMpXG4gKiBAcmV0dXJucyBMZWFzZUV4dGVuc2lvblJlc3VsdCB3aXRoIHVwZGF0ZWQgY29uZmlndXJhdGlvbiBvciByZWplY3Rpb24gZXJyb3JcbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIGV4dGVuZExlYXNlKFxuICBjb25maWc6IFNhbmRib3hDb25maWd1cmF0aW9uLFxuICBleHRlbnNpb25EYXlzOiBudW1iZXIsXG4gIG1heEV4dGVuc2lvbnM6IG51bWJlciA9IERFRkFVTFRfTUFYX0VYVEVOU0lPTlNcbik6IExlYXNlRXh0ZW5zaW9uUmVzdWx0IHtcbiAgLy8gVmFsaWRhdGUgZXh0ZW5zaW9uIGNvdW50IGFnYWluc3QgbWF4aW11bSBhbGxvd2VkXG4gIGlmIChjb25maWcuZXh0ZW5zaW9uQ291bnQgPj0gbWF4RXh0ZW5zaW9ucykge1xuICAgIHJldHVybiB7XG4gICAgICBzdWNjZXNzOiBmYWxzZSxcbiAgICAgIGVycm9yOiBgRXh0ZW5zaW9uIGxpbWl0IHJlYWNoZWQuIE1heGltdW0gYWxsb3dlZCBleHRlbnNpb25zOiAke21heEV4dGVuc2lvbnN9LCBjdXJyZW50IGNvdW50OiAke2NvbmZpZy5leHRlbnNpb25Db3VudH1gXG4gICAgfTtcbiAgfVxuXG4gIC8vIFZhbGlkYXRlIGV4dGVuc2lvbkRheXMgaXMgYSBwb3NpdGl2ZSBpbnRlZ2VyXG4gIGlmICghTnVtYmVyLmlzSW50ZWdlcihleHRlbnNpb25EYXlzKSB8fCBleHRlbnNpb25EYXlzIDw9IDApIHtcbiAgICByZXR1cm4ge1xuICAgICAgc3VjY2VzczogZmFsc2UsXG4gICAgICBlcnJvcjogYEV4dGVuc2lvbiBkYXlzIG11c3QgYmUgYSBwb3NpdGl2ZSBpbnRlZ2VyLiBSZWNlaXZlZDogJHtleHRlbnNpb25EYXlzfWBcbiAgICB9O1xuICB9XG5cbiAgLy8gQ2FsY3VsYXRlIG5ldyBsZWFzZSBleHBpcmF0aW9uIGRhdGVcbiAgY29uc3QgY3VycmVudEV4cGlyYXRpb25NcyA9IGNvbmZpZy5sZWFzZUV4cGlyYXRpb25EYXRlLmdldFRpbWUoKTtcbiAgY29uc3QgZXh0ZW5zaW9uTXMgPSBleHRlbnNpb25EYXlzICogTVNfUEVSX0RBWTtcbiAgY29uc3QgbmV3RXhwaXJhdGlvbkRhdGUgPSBuZXcgRGF0ZShjdXJyZW50RXhwaXJhdGlvbk1zICsgZXh0ZW5zaW9uTXMpO1xuXG4gIC8vIENyZWF0ZSB1cGRhdGVkIGNvbmZpZ3VyYXRpb25cbiAgY29uc3QgdXBkYXRlZENvbmZpZzogU2FuZGJveENvbmZpZ3VyYXRpb24gPSB7XG4gICAgLi4uY29uZmlnLFxuICAgIGxlYXNlRXhwaXJhdGlvbkRhdGU6IG5ld0V4cGlyYXRpb25EYXRlLFxuICAgIGV4dGVuc2lvbkNvdW50OiBjb25maWcuZXh0ZW5zaW9uQ291bnQgKyAxLFxuICAgIHVwZGF0ZWRBdDogbmV3IERhdGUoKVxuICB9O1xuXG4gIHJldHVybiB7XG4gICAgc3VjY2VzczogdHJ1ZSxcbiAgICBjb25maWd1cmF0aW9uOiB1cGRhdGVkQ29uZmlnXG4gIH07XG59XG4iXX0=

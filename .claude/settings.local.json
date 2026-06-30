@@ -5,7 +5,18 @@
       "Bash(sed 's/^          //')",
       "Bash(npm install *)",
       "Bash(npx tsc *)",
-      "Bash(npx vite *)"
+      "Bash(npx vite *)",
+      "Bash(npx aws *)",
+      "Bash(npx cdk *)",
+      "Bash(aws configure *)",
+      "Bash(aws sts *)",
+      "Bash(npm run *)",
+      "Bash(grep -vE \"telemetry|NOTICES|github|opt-out|opt-in|Overview|information|Affected|More info|acknowledge|removed in the next|^\\\\s*$\")",
+      "Bash(node --check index.js)",
+      "PowerShell($dir = \"c:\\\\Users\\\\DELL\\\\Downloads\\\\Innovation Sandbox 2 \\(2\\) \\(1\\)\\\\Innovation Sandbox Templates\\\\Innovation Sandbox Templates\"; $zip = Join-Path $dir \"ai-lab-builder.zip\"; if \\(Test-Path $zip\\) { Remove-Item $zip -Force }; Compress-Archive -Path \\(Join-Path $dir \"index.js\"\\) -DestinationPath $zip -Force; Get-Item $zip | Select-Object FullName, Length)",
+      "Bash(unzip -l ai-lab-builder.zip)",
+      "Bash(unzip -p ai-lab-builder.zip index.js)",
+      "PowerShell($dir = \"c:\\\\Users\\\\DELL\\\\Downloads\\\\Innovation Sandbox 2 \\(2\\) \\(1\\)\\\\Innovation Sandbox Templates\\\\Innovation Sandbox Templates\"; $zip = Join-Path $dir \"ai-lab-builder.zip\"; if \\(Test-Path $zip\\) { Remove-Item $zip -Force }; Compress-Archive -Path \\(Join-Path $dir \"index.js\"\\) -DestinationPath $zip -Force; \"Repackaged: \" + \\(Get-Item $zip\\).Length + \" bytes\")"
     ]
   }
 }

@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/764891a73c6f5ace3a8dff34fa953289e5a20157a9d4c987334562cfa13d7c6c.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/3355c7ec809cdac0263766ea59752291ab2b4b64e6f0de7f4d905d94a6b523f1.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -156,7 +156,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/98a89424e32ec3198ae635fbf6503724e00e6a33f190d5b3939dccd01c99c8f6.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/6a5d6ad9eef44c4860e2224e1102c05844b9f808ad070ecf85df1c42f8cf656d.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -288,7 +288,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/29a5c7edf2ff4b307c8bd54e227bccadbfb0a32859b55b9385256553ed792601.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/5fd1139c0cc6e18df95611775349fd8b81a3c4f422f8238f9912b5cab2a3d9a8.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -379,7 +379,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/05b8a783f7fdff00b46ae0b8f6264e3fc833ad7e07da1077b0f3eb3c60dd7f04.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/a2fe475437dd58f12a960abbfdf19338599ea9edda9afdb29b295ca96f2b12ed.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -512,7 +512,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/a22c650b89fa2f95818afd445c487077cc1718859cbc303f7058e3d610e50016.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/ded2297dfdb392bfcf18920ff8b3ea3bec35363bf411e9091eaa9db6f7072b4a.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -650,6 +650,32 @@
             "data": "LabsTable291C836D"
           }
         ],
+        "/InnovationSandbox/Api/LabProgressTable": [
+          {
+            "type": "aws:cdk:hasPhysicalName",
+            "data": {
+              "Ref": "LabProgressTableE9D770F9"
+            }
+          }
+        ],
+        "/InnovationSandbox/Api/LabProgressTable/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LabProgressTableE9D770F9"
+          }
+        ],
+        "/InnovationSandbox/Api/LabInstanceRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LabInstanceRole5CFD628A"
+          }
+        ],
+        "/InnovationSandbox/Api/LabInstanceProfile": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LabInstanceProfile"
+          }
+        ],
         "/InnovationSandbox/Api/LabHandler/Resource": [
           {
             "type": "aws:cdk:logicalId",
@@ -729,7 +755,7 @@
         "/InnovationSandbox/Api/SandboxApi/Deployment/Resource": [
           {
             "type": "aws:cdk:logicalId",
-            "data": "SandboxApiDeploymentCF54272D844e74cd868cfec46d4872e1760d8aa7"
+            "data": "SandboxApiDeploymentCF54272D20a2e047a2b83306c54a33900de26040"
           }
         ],
         "/InnovationSandbox/Api/SandboxApi/DeploymentStage.prod/Resource": [
@@ -1638,6 +1664,36 @@
             "data": "SandboxApiadmincoursesPOSTA23987AA"
           }
         ],
+        "/InnovationSandbox/Api/SandboxApi/Default/admin/progress/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApiadminprogress8569A647"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/admin/progress/OPTIONS/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApiadminprogressOPTIONS2EFCF647"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.GET..admin.progress": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApiadminprogressGETApiPermissionInnovationSandboxApiSandboxApi102F36BAGETadminprogressA1242407"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.GET..admin.progress": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApiadminprogressGETApiPermissionTestInnovationSandboxApiSandboxApi102F36BAGETadminprogress039C1720"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/admin/progress/GET/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApiadminprogressGETE87B1F88"
+          }
+        ],
         "/InnovationSandbox/Api/SandboxApi/Default/admin/assignments/Resource": [
           {
             "type": "aws:cdk:logicalId",
@@ -2010,6 +2066,66 @@
             "data": "SandboxApilabsidwhitelistPOST6F46A73A"
           }
         ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidverify1ACF9673"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/OPTIONS/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidverifyOPTIONSA45740D8"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.POST..labs.{id}.verify": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidverifyPOSTApiPermissionInnovationSandboxApiSandboxApi102F36BAPOSTlabsidverifyFEF534B4"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.POST..labs.{id}.verify": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidverifyPOSTApiPermissionTestInnovationSandboxApiSandboxApi102F36BAPOSTlabsidverify2FDF21B1"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/verify/POST/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidverifyPOST34A2B227"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidprogress8B1ED08D"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/OPTIONS/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidprogressOPTIONS80F2ACF9"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.GET..labs.{id}.progress": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidprogressGETApiPermissionInnovationSandboxApiSandboxApi102F36BAGETlabsidprogress5016C330"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/ApiPermission.Test.InnovationSandboxApiSandboxApi102F36BA.GET..labs.{id}.progress": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidprogressGETApiPermissionTestInnovationSandboxApiSandboxApi102F36BAGETlabsidprogressC6326B74"
+          }
+        ],
+        "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/progress/GET/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "SandboxApilabsidprogressGETDC85FE13"
+          }
+        ],
         "/InnovationSandbox/Api/SandboxApi/Default/labs/{id}/GET/ApiPermission.InnovationSandboxApiSandboxApi102F36BA.GET..labs.{id}": [
           {
             "type": "aws:cdk:logicalId",
@@ -2330,7 +2446,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/bd0aa3c6270a5d226a351e8acb5619d07d77e0ddd53a9f75e84e9505f0304311.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/eda43e77b3689aba55f40dd98e7b92c0ee33218e43a5ef7e9fec45d45bf82ca8.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -2445,7 +2561,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/3343c4350fc704602165982b8bf6b9643b3bcc19d9168cb16b36398360b38500.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/4f0c1ff02f91607b508e9851e4ccd6285ed4a8f89cfba991ed1c1aa963712ae6.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -2599,21 +2715,21 @@
     },
     "InnovationSandbox": {
       "type": "aws:cloudformation:stack",
-      "environment": "aws://975050163515/ap-south-1",
+      "environment": "aws://476348171277/ap-south-1",
       "properties": {
         "templateFile": "InnovationSandbox.template.json",
         "terminationProtection": false,
         "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::975050163515:role/cdk-hnb659fds-deploy-role-975050163515-ap-south-1",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::975050163515:role/cdk-hnb659fds-cfn-exec-role-975050163515-ap-south-1",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-975050163515-ap-south-1/a011670f1991952a889e1ebf6f1ee08d2c9629dd26b665a3c832cc1313be2d30.json",
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::476348171277:role/cdk-hnb659fds-deploy-role-476348171277-ap-south-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::476348171277:role/cdk-hnb659fds-cfn-exec-role-476348171277-ap-south-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-476348171277-ap-south-1/43c60e24272fde35640126a865628a7d1cbfab37bcacf547b1b611e2579a07d3.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
           "InnovationSandbox.assets"
         ],
         "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::975050163515:role/cdk-hnb659fds-lookup-role-975050163515-ap-south-1",
+          "arn": "arn:${AWS::Partition}:iam::476348171277:role/cdk-hnb659fds-lookup-role-476348171277-ap-south-1",
           "requiresBootstrapStackVersion": 8,
           "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
         }
