@@ -246,6 +246,18 @@ Resources:
                   - logs:Get*
                   - cloudformation:List*
                   - cloudformation:Describe*
+                  - apigateway:GET
+                  - iam:List*
+                  - iam:Get*
+                  - bedrock:List*
+                  - bedrock:Get*
+                  - sagemaker:List*
+                  - sagemaker:Describe*
+                  - cloudwatch:Describe*
+                  - cloudwatch:List*
+                  - cloudwatch:Get*
+                  - tag:GetResources
+                  - tag:GetTagKeys
                 Resource: "*"
               - Sid: ExplicitDenyDangerous
                 Effect: Deny

@@ -619,6 +619,165 @@ Nothing. The API key is now embedded in the form (Phase 12). Students never need
 
 ---
 
+## Part 11: Lab completion verification — "cross-validation" (Phases 17–19)
+
+### What we built
+
+A KodeKode-style "did the student finish the lab?" check. After a student builds
+infrastructure in their sandbox, they click **Verify Completion** in the AI Lab
+Builder form. The Hub Lambda derives objective completion criteria from the lab
+document (via Bedrock), runs them **read-only** against the student's sandbox
+account, and returns pass/fail per check plus an overall percentage.
+
+### Why this design
+
+- The lab document already describes what the student must build, so the same
+  document Bedrock reads to grant permissions is reused to derive the
+  **completion checks** — no separate rubric to author.
+- Verification reads the student's real AWS resources, so it proves they
+  actually built the thing, not just intent.
+
+### How it works (request flow)
+
+1. Browser: `GET /ai-lab/{id}?verify=true` — reuses the existing `{id}` route
+   (same pattern as `?refresh=true`), so **no new API Gateway resource** is
+   needed; only the Lambda code changes.
+2. Lambda loads the lab record from DynamoDB (`myisb-AILabs`).
+3. If the lab has no stored `checks`, it calls Bedrock (`generateChecks`) to
+   derive them from the lab document and saves them on the record. Checks are
+   also generated at lab-creation time in `/ai-lab/generate` and
+   `/ai-lab/permissions`.
+4. Lambda assumes the sandbox's deployer role **read-only**:
+   `AIPermsDeployerRole` for permissions-only labs, `AILabDeployerRole` for full
+   labs (with dual-blueprint fallback via `assumeWithFallback`).
+5. It runs each check against the sandbox using the matching AWS read API and
+   tallies pass/fail.
+6. The result is persisted on the lab record (`verification`, `lastVerifiedAt`)
+   and returned; the form renders a checklist with the percentage.
+
+### Supported check types (read-only)
+
+`s3_bucket_exists`, `s3_bucket_versioning_enabled`, `s3_object_exists`,
+`ec2_instance_running`, `ec2_instance_exists`, `vpc_exists`,
+`lambda_function_exists`, `dynamodb_table_exists`, `rds_instance_available`,
+`sns_topic_exists`, `sqs_queue_exists`, `log_group_exists`,
+`cfn_stack_complete`. A dedicated `CHECKS_SYSTEM_PROMPT` constrains Bedrock to
+emit ONLY these types (with their params) so every generated check is runnable.
+
+### Blueprint change (required for permissions-only labs)
+
+`AIPermsDeployerRole` was IAM-only by design (it could only manage inline
+policies on `LabPermsRole`). Verification needs to READ the student's resources,
+so we added a read-only policy (`LabVerificationReadOnly`) to that role —
+read-only wildcards: `ec2:Describe*`, `s3:Get*`/`s3:List*`,
+`lambda:List*`/`Get*`, `dynamodb:List*`/`Describe*`, `rds:Describe*`,
+`sns:List*`, `sqs:List*`/`Get*`, `logs:Describe*`/`Get*`,
+`cloudformation:List*`/`Describe*`. The full-mode `AILabDeployerRole` already
+had these via its `ec2:* / s3:* / ...` grants, so it needed no change. The same
+read policy was added to `DualPermsDeployerRole` in the dual blueprint.
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `index.js` (deployed artifact) | `generateChecks`, the check engine (`runOneCheck`, `makeClients`, `verifyLab`), the `?verify=true` branch, and check generation in the two create endpoints. New SDK client requires (S3, EC2, Lambda, DynamoDB control, RDS, SNS, SQS, CloudWatch Logs) — all bundled in the Lambda Node 20 runtime, no `npm install`. |
+| `ai-lab-builder-handler.ts` | Mirror of the same logic (readable source of truth). |
+| `InnovationSandbox-AIPermissionsBlueprint.yaml` | Added `LabVerificationReadOnly` to `AIPermsDeployerRole`. |
+| `InnovationSandbox-AIDualBlueprint.yaml` | Added `LabVerificationReadOnly` to `DualPermsDeployerRole`. |
+| `InnovationSandbox-AILabBuilder.template` | "Verify Completion" button + result renderer in the served form. |
+
+### New fields on the lab record
+
+`checks` (array of `{id,title,type,params,hint}`), `checksError`,
+`verification` (`{passed,total,percent,results,verifiedAt}`), `lastVerifiedAt`.
+
+### Deployment
+
+1. Re-zip `index.js` → upload to `myisb-lambda-code-641134885651` → Lambda
+   "Upload from S3".
+2. Update the AI Permissions StackSet (and the dual StackSet if used) with the
+   edited Blueprint → push to existing instances so active sandboxes get the
+   read permissions.
+3. Update the `InnovationSandbox-AILabBuilder` stack → API Gateway → Deploy API
+   → `prod` (for the form button).
+
+### Issue 11 — a correct bucket reported FAIL (grader too strict + no versioning check)
+
+**Symptom**: a student created an S3 bucket with versioning enabled, but Verify
+showed `0/1 (0%)` — `[FAIL] S3 bucket with versioning — Bucket … has 0 object(s)`.
+
+**Cause**: the AI-generated check required objects in the bucket (`minObjects`)
+and the engine had no real versioning check, so the AI approximated "versioning"
+with an object-count check. The empty (but correct) bucket failed on object count.
+
+**Fix**:
+1. Added a real `s3_bucket_versioning_enabled` check (`GetBucketVersioning`,
+   passes when `Status === 'Enabled'`).
+2. Tightened `CHECKS_SYSTEM_PROMPT`: never require objects unless the lab
+   EXPLICITLY says to upload/store files; use the versioning check for "enable
+   versioning"; one requirement per check.
+3. Broadened the deployer read policy to read-only wildcards so
+   `s3:GetBucketVersioning` (and future property checks) aren't denied.
+
+**Note**: checks are generated once at lab creation and stored on the record, so
+existing labs keep their old (bad) checks. After redeploying, create a **new
+lab** to pick up the corrected criteria.
+
+**Lesson**: completion checks must be able to express resource PROPERTIES (not
+just existence). When the check vocabulary is too small, the LLM substitutes a
+wrong-but-available check. Grow the vocabulary instead of trusting the proxy.
+
+---
+
+## Part 12: Landing-page UI redesign (Phase 20)
+
+### What we did
+
+- Imported a landing-page design from Claude Design (project `da3ba84d-…`, file
+  `AI Lab Builder Landing.dc.html`) using the design MCP (`DesignSync`).
+- Converted it to a standalone `ai-lab-builder-landing.html` — stripped the
+  Claude Design framework scaffolding (`<x-dc>`, `<helmet>`, `<sc-if>`,
+  `support.js`, the `data-dc-script`) and wired the CTA buttons to the form URL.
+  This is an optional public marketing page that can be hosted on the ISB UI S3
+  bucket / CloudFront.
+- Rebuilt the **served form page** (the API Gateway MOCK HTML inside
+  `InnovationSandbox-AILabBuilder.template`) into the same landing design — nav,
+  marketing hero, the working "Create a New Lab" form, "How it works", and
+  footer — so the page the **Open AI Permissions** button opens IS the landing
+  page, with a fully functional form.
+
+### Why the served form is rebuilt (not the static file pointed to)
+
+The form must call the API with the embedded API key. Serving the page from the
+**same origin** as the API (the prod WebUIUrl) keeps API-key embedding
+(`${ApiKeyValue}`) and same-origin `fetch` working. A separately-hosted static
+page would trigger CORS preflight (because of the `x-api-key` custom header) and
+would have no embedded key, so it would not function without additional CORS +
+key-handling work.
+
+### Form-page features (all functional, not mock)
+
+Clickable mode cards (Full Build / Permissions Only) replacing the old radio
+buttons; real inputs; file upload showing the chosen filename; live character
+counters; a green ✓ when the account ID is a valid 12 digits; themed action
+buttons; and a success panel that highlights the **Lab ID** (for naming
+resources) and the **role to switch into** (with a one-click Switch Role link),
+plus the verification checklist.
+
+### No button change needed
+
+`ai-lab-builder-button.js` already targets `…/prod/?mode=policy-only`. Rebuilding
+that served page is what makes "Open AI Permissions" land on the new UI.
+`?mode=policy-only` still auto-selects the Permissions Only card on load.
+
+### Deployment
+
+Update the `InnovationSandbox-AILabBuilder` stack with the edited template →
+API Gateway → Deploy API → `prod` → hard-refresh. (Form-only; combine with the
+Part 11 Lambda + Blueprint deploys to make Verify actually run.)
+
+---
+
 ## Quick reference card
 
 ```
@@ -678,4 +837,21 @@ FEATURES ADDED (in order):
   Phase 14:    "Open AI Lab Builder" button injected into ISB UI lease cards
   Phase 15:    YAML sanitizer post-processes AI mistakes (KeyName, dup Parameters)
   Phase 16:    SYS prompt tightened iteratively (AMI rules, KeyName, Tags indent)
+  Phase 17:    Lab completion verification — GET /ai-lab/{id}?verify=true,
+               AI-generated checks run read-only against the sandbox
+  Phase 18:    Read-only verify perms (LabVerificationReadOnly) added to
+               AIPermsDeployerRole + DualPermsDeployerRole
+  Phase 19:    s3_bucket_versioning_enabled check + CHECKS_SYSTEM_PROMPT
+               tightened (fixed false-fail on a correct but empty bucket)
+  Phase 20:    Landing-page UI — served form rebuilt into the Claude Design
+               landing layout (nav, hero, working form, how-it-works, footer)
+
+VERIFICATION (cross-validation):
+  Endpoint:              GET /ai-lab/{id}?verify=true
+  Check generation:      Bedrock (CHECKS_SYSTEM_PROMPT) from the lab document
+  Check execution:       read-only AWS APIs via the sandbox deployer role
+  Lab record fields:     checks[], checksError, verification{}, lastVerifiedAt
+  Force re-grade:        create a NEW lab (checks are stored per-lab at creation)
+  Deploy:                Lambda zip + AI Permissions StackSet update (read perms)
+                         + AILabBuilder stack update + Deploy API
 ```

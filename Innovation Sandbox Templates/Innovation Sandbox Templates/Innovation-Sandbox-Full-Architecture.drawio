@@ -1,0 +1,195 @@
+<mxfile host="app.diagrams.net" modified="2026-07-22T00:00:00.000Z" agent="Claude" version="24.0.0" type="device">
+  <diagram id="isb-full-arch" name="Innovation Sandbox — Full Architecture">
+    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="1750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="RV College — Innovation Sandbox on AWS (Complete Architecture)" style="text;html=1;align=center;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="220" y="30" width="2140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ORG CONTAINER -->
+        <mxCell id="org" value="AWS Organization — RV College  (o-fn6n94g943 · Mgmt 476348171277)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#E7157B;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=14;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="220" y="90" width="2140" height="1320" as="geometry" />
+        </mxCell>
+
+        <!-- ===== MANAGEMENT ACCOUNT ===== -->
+        <mxCell id="mgmt" value="Management Account" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FBE4F0;strokeColor=#E7157B;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#8A0F52;" vertex="1" parent="1">
+          <mxGeometry x="250" y="150" width="440" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="apstack" value="Innovation Sandbox — AccountPool Stack&#10;(Lifecycle OUs + Service Control Policies)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;verticalAlign=top;align=center;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="270" y="205" width="400" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="ouEntry" value="Entry OU  (onboarding / clean-check)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F6;strokeColor=#879196;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="248" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouAvail" value="Available OU  (clean, ready to lease)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="280" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouActive" value="Active OU  (leased — labs run here)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="285" y="312" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouFrozen" value="Frozen OU  (lease suspended)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F6;strokeColor=#879196;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="344" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouClean" value="CleanUp OU  (AWS Nuke running)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="376" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouQuar" value="Quarantine OU  (cleanup failed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="408" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="ouExit" value="Exit OU  (offboarding)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F6;strokeColor=#879196;fontSize=10;" vertex="1" parent="1"><mxGeometry x="285" y="440" width="370" height="28" as="geometry" /></mxCell>
+        <mxCell id="scpnote" value="SCPs:  DenyAllExceptIsbRoles (Quarantine/CleanUp/Entry/Available/Exit)  ·  DenyAllExceptAwsNukeSupportedServices (allowlist)  ·  DenyRegionAccess (IsbManagedRegions)  ·  Security/Isolation/Cost/Operational restrictions  ·  ProtectIsbControlPlaneResources" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFF6FB;strokeColor=#E7157B;fontSize=9;fontColor=#8A0F52;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="515" width="400" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- ===== SECURITY OU ===== -->
+        <mxCell id="secou" value="Security OU" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FBE4F0;strokeColor=#E7157B;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#8A0F52;" vertex="1" parent="1">
+          <mxGeometry x="250" y="700" width="440" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="logarchive" value="Log Archive Account&#10;(Amazon S3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7AA116;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="275" y="745" width="185" height="100" as="geometry" /></mxCell>
+        <mxCell id="secaudit" value="Security / Audit Account&#10;(GuardDuty · Config)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD344C;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="480" y="745" width="185" height="100" as="geometry" /></mxCell>
+
+        <!-- ===== IDC ACCOUNT ===== -->
+        <mxCell id="idc" value="IAM Identity Center Account" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FDECEA;strokeColor=#DD344C;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#8B1A1A;" vertex="1" parent="1">
+          <mxGeometry x="720" y="150" width="330" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="idcbox" value="AWS IAM Identity Center&#10;(SSO / SAML)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD344C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1"><mxGeometry x="745" y="205" width="280" height="90" as="geometry" /></mxCell>
+        <mxCell id="idcnote" value="Groups:  Admins · Ops · Course Leaders · Students&#10;&#10;Permission sets:&#10;myisb_IsbAdminsPS (SCP-exempt)&#10;myisb_IsbManagersPS&#10;myisb_IsbUsersPS  → assume role/Lab*" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFF5F5;strokeColor=#DD344C;fontSize=10;fontColor=#8B1A1A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="745" y="315" width="280" height="195" as="geometry" />
+        </mxCell>
+
+        <!-- ===== HUB ACCOUNT ===== -->
+        <mxCell id="hub" value="Innovation Sandbox — Hub Account  (641134885651 · ap-south-1)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#1565C0;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="150" width="1250" height="740" as="geometry" />
+        </mxCell>
+
+        <!-- Web UI -->
+        <mxCell id="webui" value="Web UI (React SPA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#5A6C7D;dashed=1;verticalAlign=top;align=left;spacingLeft=6;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="200" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudfront" value="Amazon&#10;CloudFront" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1115" y="245" width="130" height="70" as="geometry" /></mxCell>
+        <mxCell id="s3web" value="Amazon S3&#10;(static site)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7AA116;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1255" y="245" width="130" height="70" as="geometry" /></mxCell>
+
+        <!-- ISB control-plane request path -->
+        <mxCell id="waf" value="AWS WAF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD344C;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1100" y="360" width="90" height="60" as="geometry" /></mxCell>
+        <mxCell id="apigw" value="Amazon&#10;API Gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1205" y="360" width="110" height="60" as="geometry" /></mxCell>
+        <mxCell id="lambda" value="AWS Lambda&#10;(ISB control plane)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ED7100;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1330" y="360" width="120" height="60" as="geometry" /></mxCell>
+        <mxCell id="dynamo" value="Amazon DynamoDB&#10;(leases · config)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3334B9;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1470" y="295" width="130" height="55" as="geometry" /></mxCell>
+        <mxCell id="appconfig" value="AWS AppConfig&#10;(GlobalConfig · nuke · reporting)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1470" y="360" width="130" height="60" as="geometry" /></mxCell>
+        <mxCell id="eventbridge" value="Amazon&#10;EventBridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7157B;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1620" y="360" width="110" height="60" as="geometry" /></mxCell>
+        <mxCell id="stepfn" value="AWS Step Functions&#10;(lease lifecycle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7157B;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1745" y="360" width="120" height="60" as="geometry" /></mxCell>
+
+        <!-- AI LAB BUILDER (custom) -->
+        <mxCell id="aibox" value="AI Lab Builder (custom subsystem)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#01A88D;verticalAlign=top;align=left;spacingLeft=6;fontStyle=1;fontSize=11;fontColor=#00695C;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="450" width="770" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="aiapigw" value="API Gateway&#10;(ai-lab-builder-api)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1115" y="500" width="120" height="60" as="geometry" /></mxCell>
+        <mxCell id="ailambda" value="AWS Lambda&#10;(myisb-ai-lab-builder)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ED7100;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1255" y="500" width="140" height="60" as="geometry" /></mxCell>
+        <mxCell id="bedrock" value="Amazon Bedrock&#10;(Claude 3 Haiku / Nova)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#01A88D;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1415" y="497" width="150" height="66" as="geometry" /></mxCell>
+        <mxCell id="aidynamo" value="Amazon DynamoDB&#10;(myisb-AILabs + cache)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3334B9;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1255" y="580" width="140" height="55" as="geometry" /></mxCell>
+        <mxCell id="ainote" value="Two modes → cross-account sts:AssumeRole (+ ExternalId):&#10;• Full Build → generate + deploy CloudFormation&#10;   (AILabDeployerRole → LabAIRole)&#10;• Permissions Only → attach scoped inline IAM policy&#10;   (AIPermsDeployerRole → LabPermsRole)&#10;Dependency auto-expansion · baseline (cfn/logs/cloudshell)&#10;Verify Completion → read-only scan of sandbox resources" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#E8F8F5;strokeColor=#01A88D;fontSize=9;fontColor=#00695C;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1585" y="497" width="270" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- CLEANUP / RECYCLING -->
+        <mxCell id="cleanbox" value="Account Cleanup / Recycling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#F9A825;verticalAlign=top;align=left;spacingLeft=6;fontStyle=1;fontSize=11;fontColor=#B8860B;" vertex="1" parent="1">
+          <mxGeometry x="1890" y="200" width="420" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="cleansfn" value="Step Functions&#10;(AccountCleaner)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7157B;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1910" y="250" width="180" height="60" as="geometry" /></mxCell>
+        <mxCell id="codebuild" value="AWS CodeBuild&#10;(AWS Nuke)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ED7100;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="2110" y="250" width="180" height="60" as="geometry" /></mxCell>
+        <mxCell id="cleannote" value="On lease end / expiry / quarantine → Nuke wipes all resources.&#10;Success → account returns to Available OU.  Failure → Quarantine OU.&#10;Nuke region list = IsbManagedRegions (must be unique — no duplicates).&#10;Protects StackSet-Isb-* + control-plane roles." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=9;fontColor=#8A6D00;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1910" y="325" width="380" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- COST / REPORTING -->
+        <mxCell id="costbox" value="Cost and Reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=6;fontStyle=1;fontSize=11;fontColor=#5B2AAE;" vertex="1" parent="1">
+          <mxGeometry x="1890" y="445" width="420" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="s3cost" value="Amazon S3&#10;(Cost Reports)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7AA116;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1910" y="495" width="180" height="60" as="geometry" /></mxCell>
+        <mxCell id="quicksight" value="Amazon QuickSight&#10;(Course Dashboards)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1"><mxGeometry x="2110" y="495" width="180" height="60" as="geometry" /></mxCell>
+        <mxCell id="costnote" value="Cost Report Groups per course (AppConfig Reporting Configuration).&#10;Attribution/chargeback only — budget enforcement lives on the lease template.&#10;QuickSight row-level scoping → each Course Leader sees only their course." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F5F0FF;strokeColor=#8C4FFF;fontSize=9;fontColor=#5B2AAE;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1910" y="570" width="380" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- ===== REUSABLE STUDENT SANDBOX ACCOUNTS ===== -->
+        <mxCell id="sbpool" value="Reusable Student Sandbox Accounts (Pool)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#1565C0;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="910" width="830" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="sb1" value="Sandbox Account 001 (leased → Active OU)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;verticalAlign=top;align=center;fontSize=10;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="960" width="245" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="sb1roles" value="Blueprint roles (start empty):&#10;LabAIRole · LabPermsRole&#10;Hub Lambda attaches lab-&lt;id&gt; policy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD344C;strokeColor=none;fontColor=#FFFFFF;fontSize=9;" vertex="1" parent="1"><mxGeometry x="288" y="1000" width="219" height="70" as="geometry" /></mxCell>
+        <mxCell id="sb1res" value="Student-built resources&#10;(EC2 · S3 · DynamoDB · Lambda · API GW ...)&#10;via Console / CloudShell / CLI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#1565C0;fontSize=9;fontColor=#0D47A1;" vertex="1" parent="1"><mxGeometry x="288" y="1080" width="219" height="90" as="geometry" /></mxCell>
+        <mxCell id="sb1guard" value="Gated by: inline lab policy + SCP allowlist + region deny + lease budget" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFF6FB;strokeColor=#E7157B;fontSize=9;fontColor=#8A0F52;" vertex="1" parent="1"><mxGeometry x="288" y="1180" width="219" height="95" as="geometry" /></mxCell>
+
+        <mxCell id="sb2" value="Sandbox Account 002" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;verticalAlign=top;align=center;fontSize=10;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="535" y="960" width="235" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="sb2note" value="Same blueprint roles.&#10;One active lease per student&#10;(maxLeasesPerUser = 1).&#10;Recycled by AWS Nuke between leases." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#1565C0;fontSize=9;fontColor=#0D47A1;" vertex="1" parent="1"><mxGeometry x="548" y="1005" width="209" height="120" as="geometry" /></mxCell>
+
+        <mxCell id="sb3" value="Sandbox Account 003" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;verticalAlign=top;align=center;fontSize=10;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="785" y="960" width="235" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="sb3note" value="Ephemeral by design.&#10;Never place the Hub or Mgmt account under the pool OUs." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#1565C0;fontSize=9;fontColor=#0D47A1;" vertex="1" parent="1"><mxGeometry x="798" y="1005" width="209" height="120" as="geometry" /></mxCell>
+        <mxCell id="sbdots" value="· · ·" style="text;html=1;align=center;fontSize=26;fontStyle=1;fontColor=#1565C0;" vertex="1" parent="1"><mxGeometry x="1025" y="1090" width="45" height="40" as="geometry" /></mxCell>
+
+        <!-- ===== COURSE SEPARATION ===== -->
+        <mxCell id="course" value="Course Separation (logical — not separate organizations)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3EEFB;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fontColor=#5B2AAE;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="910" width="1210" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="Course 1&#10;&#10;• Blueprints&#10;• Private Lease Templates&#10;• Cost Report Groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=8;fontSize=10;fontColor=#5B2AAE;" vertex="1" parent="1"><mxGeometry x="1140" y="960" width="280" height="180" as="geometry" /></mxCell>
+        <mxCell id="c2" value="Course 2&#10;&#10;• Blueprints&#10;• Private Lease Templates&#10;• Cost Report Groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=8;fontSize=10;fontColor=#5B2AAE;" vertex="1" parent="1"><mxGeometry x="1435" y="960" width="280" height="180" as="geometry" /></mxCell>
+        <mxCell id="c3" value="Course 3&#10;&#10;• Blueprints&#10;• Private Lease Templates&#10;• Cost Report Groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=8;fontSize=10;fontColor=#5B2AAE;" vertex="1" parent="1"><mxGeometry x="1730" y="960" width="280" height="180" as="geometry" /></mxCell>
+        <mxCell id="c4" value="Course 4&#10;&#10;• Blueprints&#10;• Private Lease Templates&#10;• Cost Report Groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C4FFF;verticalAlign=top;align=left;spacingLeft=8;fontSize=10;fontColor=#5B2AAE;" vertex="1" parent="1"><mxGeometry x="2025" y="960" width="280" height="180" as="geometry" /></mxCell>
+        <mxCell id="coursenote" value="Course Leaders view only their own dashboards and reports (QuickSight row-level + IAM Identity Center group scoping)." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F5F0FF;strokeColor=#8C4FFF;fontSize=10;fontColor=#5B2AAE;align=center;" vertex="1" parent="1"><mxGeometry x="1140" y="1155" width="1165" height="45" as="geometry" /></mxCell>
+
+        <!-- ===== ACTORS ===== -->
+        <mxCell id="a1" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="70" y="200" width="40" height="80" as="geometry" /></mxCell>
+        <mxCell id="a2" value="Central Lab Ops / Manager" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="70" y="360" width="40" height="80" as="geometry" /></mxCell>
+        <mxCell id="a3" value="Course Leader" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="70" y="520" width="40" height="80" as="geometry" /></mxCell>
+        <mxCell id="a4" value="Sandbox User / Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="70" y="1050" width="40" height="80" as="geometry" /></mxCell>
+
+        <!-- ===== EDGES ===== -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="a1" target="idcbox"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="a2" target="idcbox"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="a3" target="idcbox"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="temporary access" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#1565C0;fontSize=9;" edge="1" parent="1" source="a4" target="sb1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="Web UI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;fontSize=9;" edge="1" parent="1" source="idcbox" target="cloudfront"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="cloudfront" target="s3web"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="cloudfront" target="waf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="waf" target="apigw"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="apigw" target="lambda"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="lambda" target="dynamo"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="lambda" target="appconfig"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="lambda" target="eventbridge"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="eventbridge" target="stepfn"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" value="manage lifecycle OUs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#E7157B;fontSize=9;" edge="1" parent="1" source="stepfn" target="apstack"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" value="AI Lab Builder URL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#01A88D;fontSize=9;" edge="1" parent="1" source="idcbox" target="aiapigw"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="aiapigw" target="ailambda"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e17" value="list services" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#01A88D;fontSize=9;" edge="1" parent="1" source="ailambda" target="bedrock"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="ailambda" target="aidynamo"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e19" value="cross-account sts:AssumeRole (+ ExternalId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#ED7100;fontSize=9;" edge="1" parent="1" source="ailambda" target="sb1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e20" value="on lease end / expiry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#E7157B;fontSize=9;" edge="1" parent="1" source="stepfn" target="cleansfn"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="cleansfn" target="codebuild"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e22" value="AWS Nuke wipes account" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#F9A825;fontSize=9;" edge="1" parent="1" source="codebuild" target="sb2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#232F3E;" edge="1" parent="1" source="s3cost" target="quicksight"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e24" value="course dashboards" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#8C4FFF;fontSize=9;" edge="1" parent="1" source="quicksight" target="c4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e25" value="accounts occupy Active OU" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#1565C0;fontSize=9;" edge="1" parent="1" source="ouActive" target="sbpool"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e26" value="view scoped dashboards" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#8C4FFF;fontSize=9;" edge="1" parent="1" source="a3" target="c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ===== STEP BADGES ===== -->
+        <mxCell id="b1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="230" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1050" y="250" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b3" value="3" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1148" y="330" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b4" value="4" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1445" y="333" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b5" value="5" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="700" y="386" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b6" value="6" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="1078" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b7" value="7" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1868" y="270" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b8" value="8" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1868" y="513" width="24" height="24" as="geometry" /></mxCell>
+        <mxCell id="b9" value="9" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="2295" y="960" width="24" height="24" as="geometry" /></mxCell>
+
+        <!-- ===== LEGEND ===== -->
+        <mxCell id="legend" value="Flow&#10;1  Users authenticate through IAM Identity Center (SAML).&#10;2  Admins / Ops open the Innovation Sandbox Web UI (CloudFront → S3).&#10;3  Web UI + API traffic → WAF → API Gateway → Lambda (ISB control plane).&#10;4  Lambda reads/writes DynamoDB and AppConfig (GlobalConfig · nuke config · reporting).&#10;5  EventBridge + Step Functions manage lease assignment and move accounts across the AccountPool OUs.&#10;6  IAM Identity Center grants a student temporary access to an assigned sandbox account (Active OU).&#10;7  On lease end, Step Functions (AccountCleaner) + CodeBuild (AWS Nuke) clean and recycle the account.&#10;8  Cost data lands in S3 Cost Reports (Cost Report Groups per course).&#10;9  QuickSight course dashboards — each Course Leader sees only their own.&#10;AI Lab Builder  Student submits a lab document → Bedrock lists required AWS services → Lambda either deploys CloudFormation (Full Build) or attaches a scoped inline IAM policy (Permissions Only) into the leased sandbox via cross-account assume-role. Verify Completion scans the sandbox read-only to confirm the lab was done." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#879196;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="220" y="1430" width="2140" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ===== BEST PRACTICE BANNER ===== -->
+        <mxCell id="banner" value="★  Best-practice model:  One college = One AWS Organization + One Innovation Sandbox deployment + One reusable sandbox account pool" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBE4F0;strokeColor=#E7157B;align=center;fontStyle=1;fontSize=13;fontColor=#8A0F52;" vertex="1" parent="1">
+          <mxGeometry x="220" y="1650" width="2140" height="50" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

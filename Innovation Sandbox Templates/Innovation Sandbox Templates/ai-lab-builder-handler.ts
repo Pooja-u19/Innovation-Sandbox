@@ -136,12 +136,71 @@ const SERVICE_NAME_OVERRIDES: Record<string, string> = {
   apigatewayv2: 'apigateway',
 };
 
+// Never grant these to a student, even as an inferred dependency.
+// (iam and sts are handled specially in buildLabPolicy.)
 const SERVICE_DENYLIST = new Set([
-  'iam',
   'organizations',
   'account',
-  'sts',
 ]);
+
+// Service dependency graph: services many AWS services call internally
+// (execution roles, networking, ECR, logging, ...). Auto-added so students
+// don't hit AccessDenied on dependencies they never explicitly listed.
+const SERVICE_DEPENDENCIES: Record<string, string[]> = {
+  sagemaker: ['iam', 'ec2', 'ecr', 'logs', 'cloudwatch', 'sts', 's3', 'kms', 'application-autoscaling'],
+  lambda: ['iam', 'logs', 'ec2'],
+  glue: ['iam', 's3', 'logs', 'ec2'],
+  ecs: ['iam', 'ec2', 'ecr', 'logs', 'elasticloadbalancing'],
+  eks: ['iam', 'ec2', 'ecr', 'logs'],
+  batch: ['iam', 'ec2', 'ecs', 'ecr', 'logs'],
+  emr: ['iam', 'ec2', 's3', 'logs'],
+  states: ['iam', 'logs'],
+  stepfunctions: ['iam', 'logs'],
+  codebuild: ['iam', 'logs', 's3'],
+  codepipeline: ['iam', 's3'],
+  apigateway: ['iam', 'logs'],
+  firehose: ['iam', 's3', 'logs'],
+  kinesis: ['iam', 'logs'],
+  rds: ['ec2', 'kms', 'logs'],
+  elasticbeanstalk: ['iam', 'ec2', 's3', 'cloudformation', 'autoscaling', 'elasticloadbalancing'],
+  autoscaling: ['ec2', 'iam'],
+  transcribe: ['iam', 's3'],
+  comprehend: ['iam', 's3'],
+  rekognition: ['iam', 's3'],
+  bedrock: ['iam', 's3'],
+  cloudformation: ['iam'],
+};
+
+function expandDependencies(services: string[]): string[] {
+  const out = new Set(services);
+  for (const s of services) {
+    const deps = SERVICE_DEPENDENCIES[s];
+    if (deps) deps.forEach((d) => out.add(d));
+  }
+  return Array.from(out);
+}
+
+const IAM_READONLY_ACTIONS = [
+  'iam:ListRoles', 'iam:GetRole', 'iam:ListRolePolicies', 'iam:GetRolePolicy',
+  'iam:ListAttachedRolePolicies', 'iam:ListPolicies', 'iam:GetPolicy',
+  'iam:GetPolicyVersion', 'iam:ListPolicyVersions', 'iam:ListInstanceProfiles',
+  'iam:ListInstanceProfilesForRole', 'iam:GetInstanceProfile',
+];
+const IAM_EXECUTION_ACTIONS = [
+  'iam:CreateRole', 'iam:DeleteRole', 'iam:PutRolePolicy', 'iam:DeleteRolePolicy',
+  'iam:AttachRolePolicy', 'iam:DetachRolePolicy', 'iam:PassRole',
+  'iam:UpdateAssumeRolePolicy', 'iam:CreateServiceLinkedRole', 'iam:DeleteServiceLinkedRole',
+  'iam:CreateInstanceProfile', 'iam:DeleteInstanceProfile',
+  'iam:AddRoleToInstanceProfile', 'iam:RemoveRoleFromInstanceProfile',
+  'iam:CreatePolicy', 'iam:DeletePolicy', 'iam:CreatePolicyVersion', 'iam:DeletePolicyVersion',
+  'iam:TagRole', 'iam:UntagRole',
+];
+const IAM_DANGEROUS_DENY = [
+  'iam:CreateUser', 'iam:DeleteUser', 'iam:CreateAccessKey', 'iam:DeleteAccessKey',
+  'iam:CreateLoginProfile', 'iam:UpdateLoginProfile', 'iam:PutUserPolicy',
+  'iam:AttachUserPolicy', 'iam:UpdateAccountPasswordPolicy',
+  'iam:CreateSAMLProvider', 'iam:CreateOpenIDConnectProvider',
+];
 
 // Baseline services every lab needs regardless of what the AI generated.
 const BASELINE_SERVICES = [
@@ -477,7 +536,8 @@ function resourceTypesToServices(resourceTypes: string[]): string[] {
   for (const rt of resourceTypes) {
     for (const svc of resourceTypeToServices(rt)) services.add(svc);
   }
-  return Array.from(services).sort();
+  const withDeps = expandDependencies(Array.from(services)).filter((s) => !SERVICE_DENYLIST.has(s));
+  return Array.from(new Set(withDeps)).sort();
 }
 
 // Extract resource types from generated YAML by regex - more reliable than
@@ -494,15 +554,30 @@ function extractResourceTypesFromYaml(yaml: string): string[] {
 // This policy is ~50-300 bytes for typical labs, so we can fit ~30-50 labs
 // per sandbox before hitting the limit.
 function buildLabPolicy(services: string[]): string {
-  return JSON.stringify({
-    Version: '2012-10-17',
-    Statement: [{
+  const svc = new Set(services);
+  const wildcard = services.filter((s) => s !== 'iam' && s !== 'sts');
+  const statements: unknown[] = [];
+  if (wildcard.length > 0) {
+    statements.push({
       Sid: 'LabScopedAccess',
       Effect: 'Allow',
-      Action: services.map((s) => `${s}:*`),
+      Action: wildcard.map((s) => `${s}:*`),
       Resource: '*',
-    }],
-  });
+    });
+  }
+  // Baseline read-only IAM so the console can list/inspect roles & policies.
+  statements.push({ Sid: 'IamReadOnly', Effect: 'Allow', Action: IAM_READONLY_ACTIONS, Resource: '*' });
+  // Scoped execution-role management only when a lab's services need to create
+  // and pass service roles (SageMaker, Lambda, Glue ...). Hard-deny the
+  // dangerous user/account IAM actions regardless.
+  if (svc.has('iam')) {
+    statements.push({ Sid: 'IamExecutionRoleManagement', Effect: 'Allow', Action: IAM_EXECUTION_ACTIONS, Resource: '*' });
+    statements.push({ Sid: 'DenyDangerousIam', Effect: 'Deny', Action: IAM_DANGEROUS_DENY, Resource: '*' });
+  }
+  if (svc.has('sts')) {
+    statements.push({ Sid: 'StsIdentity', Effect: 'Allow', Action: ['sts:GetCallerIdentity', 'sts:GetSessionToken'], Resource: '*' });
+  }
+  return JSON.stringify({ Version: '2012-10-17', Statement: statements });
 }
 
 // Attach per-lab inline policy to the student access role. Each lab gets
@@ -540,7 +615,8 @@ function filterAndExpandServices(services: unknown[]): string[] {
     .map((s) => String(s ?? '').toLowerCase().trim())
     .filter((s) => /^[a-z0-9-]{2,32}$/.test(s))
     .filter((s) => !SERVICE_DENYLIST.has(s));
-  return Array.from(new Set([...cleaned, ...BASELINE_SERVICES])).sort();
+  const withDeps = expandDependencies(cleaned).filter((s) => !SERVICE_DENYLIST.has(s));
+  return Array.from(new Set([...withDeps, ...BASELINE_SERVICES])).sort();
 }
 
 // Permissions-only mode: attach a policy built directly from a service

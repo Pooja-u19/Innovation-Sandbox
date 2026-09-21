@@ -1,0 +1,371 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="JUcnoavFuT6L_h1VhwIG">
+    <mxGraphModel dx="1984" dy="2279" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-72" edge="1" parent="1" source="GqL3FiBA-2XBWiuvz_Ew-100" style="endArrow=classic;startArrow=classic;html=1;rounded=0;entryX=0.434;entryY=0.972;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.487;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-86" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="448" y="429" as="sourcePoint" />
+            <mxPoint x="498" y="379" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;" value="" vertex="1">
+          <mxGeometry height="290" width="180" x="80" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-74" parent="1" style="points=[];aspect=fixed;html=1;align=center;shadow=0;dashed=0;fillColor=#FF6A00;strokeColor=none;shape=mxgraph.alibaba_cloud.user;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="120" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-75" parent="1" style="points=[];aspect=fixed;html=1;align=center;shadow=0;dashed=0;fillColor=#FF6A00;strokeColor=none;shape=mxgraph.alibaba_cloud.user;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="120" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-76" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Student" vertex="1">
+          <mxGeometry height="30" width="60" x="120" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-77" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Admin" vertex="1">
+          <mxGeometry height="30" width="60" x="120" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-78" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="119.5" as="sourcePoint" />
+            <mxPoint x="380" y="120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-79" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-78" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;" value="1. Log in(SSO) + Request lease" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-80" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="239.5" as="sourcePoint" />
+            <mxPoint x="380" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-81" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-80" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;" value="2. Approve Request" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-82" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Users&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="140" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-83" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="420" y="81" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-84" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="560" y="81" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-85" parent="1" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/icon-cache1/Math___Business-2705/1_1-1014.svg" value="" vertex="1">
+          <mxGeometry height="32.35" width="32" x="510" y="103.83000000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-86" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="130" width="280" x="390" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-87" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="CloudFront&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="429" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-88" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="S3" vertex="1">
+          <mxGeometry height="30" width="60" x="569" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-89" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;ISB Web Portal&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="146" x="453" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-90" parent="1" style="outlineConnect=0;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;shape=mxgraph.aws3.iam;fillColor=#759C3E;gradientColor=none;" value="" vertex="1">
+          <mxGeometry height="81" width="42" x="488" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-91" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;" value="IAM Identity Center&lt;br&gt;(SSO Login)" vertex="1">
+          <mxGeometry height="30" width="152" x="447" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-92" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="770" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-93" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="API Gateway&lt;div&gt;(AI Lab Builder API + Form)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="120" x="749" y="159" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-94" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#ED7100;verticalAlign=top;fontStyle=1;fontColor=#9a4a00;fontSize=13;" value="Innovation Sandbox — Hub Account" vertex="1">
+          <mxGeometry height="490" width="820" x="360" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-95" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;" value="3. Provision sandbox" vertex="1">
+          <mxGeometry height="30" width="150" x="447" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-96" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="160" width="332" x="350" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-97" parent="GqL3FiBA-2XBWiuvz_Ew-96" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.organizations;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="114" y="41" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-98" parent="GqL3FiBA-2XBWiuvz_Ew-96" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="AWS Organizations&lt;div&gt;(Account Pool + SCP guardrails)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="179" x="70" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-99" parent="GqL3FiBA-2XBWiuvz_Ew-96" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Org Management Account&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="210" x="70" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-100" parent="GqL3FiBA-2XBWiuvz_Ew-96" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;" value="" vertex="1">
+          <mxGeometry height="160" width="332" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-101" edge="1" parent="1" source="GqL3FiBA-2XBWiuvz_Ew-127" style="endArrow=none;html=1;rounded=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;curved=0;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="GqL3FiBA-2XBWiuvz_Ew-104" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="1171" y="570" />
+              <mxPoint x="1171" y="109.83" />
+            </Array>
+            <mxPoint x="1400" y="565" as="sourcePoint" />
+            <mxPoint x="1141" y="103.83" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-102" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="432" width="160" x="990" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-103" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="endArrow=classic;html=1;rounded=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-106" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70.5" y="104" as="sourcePoint" />
+            <mxPoint x="70.5" y="155" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-104" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="32" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-105" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Lambda" vertex="1">
+          <mxGeometry height="30" width="60" x="41" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-106" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#01A88D;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="32" y="164" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-107" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Amazon Bedrock&lt;br&gt;(Claude 3 Haiku)" vertex="1">
+          <mxGeometry height="30" width="101" x="32" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-108" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="41" y="324" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-109" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DynamoDB&lt;div&gt;(Labs + Checks + Cache)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="160" y="402" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-110" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;" value="7. Analyze document → services / checks" vertex="1">
+          <mxGeometry height="30" width="130" x="17.5" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-111" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="71.55999999999995" y="274" as="sourcePoint" />
+            <mxPoint x="72" y="324" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-112" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-111" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;" value="8. Save Lab Records" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-113" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-102" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GqL3FiBA-2XBWiuvz_Ew-128" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="38.41" as="sourcePoint" />
+            <mxPoint x="270" y="10" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-114" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-113" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;" value="9. STS AssumeRole&lt;br&gt;(cross account, ExternalId)" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-115" edge="1" parent="1" style="endArrow=none;html=1;rounded=1;edgeStyle=orthogonalEdgeStyle;curved=0;strokeColor=#FF3333;" target="GqL3FiBA-2XBWiuvz_Ew-116" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points" />
+            <mxPoint x="682" y="635" as="sourcePoint" />
+            <mxPoint x="1469" y="313" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-116" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;" value="4. Deploy Blueprint&lt;br&gt;(create roles)" vertex="1">
+          <mxGeometry height="30" width="121" x="1319" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-117" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="114" as="sourcePoint" />
+            <mxPoint x="1020" y="114" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-118" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-117" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;" value="6. POST /ai-lab/permissions" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-5" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-119" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="640" width="610" x="1410" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-120" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudformation;container=0;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="60" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-121" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="CloudFormation&lt;br&gt;(Full Build Mode)" vertex="1">
+          <mxGeometry height="30" width="110" x="50" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-122" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="outlineConnect=0;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;shape=mxgraph.aws3.resources;fillColor=#759C3E;gradientColor=none;container=0;" value="" vertex="1">
+          <mxGeometry height="79.5" width="67.5" x="340" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-123" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Lab Resources&lt;div&gt;(S3, EC2, Lambda, VPC.....)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="172.5" x="300" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-124" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-122" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="138" y="220.5" as="sourcePoint" />
+            <mxPoint x="238" y="220.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-125" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-124" style="edgeLabel;resizable=0;html=1;;align=center;verticalAlign=middle;container=0;" value="Creates" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-126" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;container=0;" value="&lt;font style=&quot;color: rgb(51, 102, 0);&quot;&gt;Student build infrastructure by hand in the AWS Console (Permission Only) or Uses the AI- deployed stack (Full Build). Verify Read these read-only.&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="440" x="10" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-127" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;container=0;" value="&lt;font style=&quot;color: rgb(51, 102, 0);&quot;&gt;12. Verify Completion&lt;br&gt;(GET /ai-lab/{id}?verify=true&lt;br&gt;read-only checks)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="241" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-128" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;container=0;" value="AIPermsDeployerRole&lt;br&gt;cross-account role (assumed by Lambda)" vertex="1">
+          <mxGeometry height="60" width="170" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-129" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;container=0;" value="LabPermsRole&lt;br&gt;student switches into this" vertex="1">
+          <mxGeometry height="60" width="160" x="290" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-130" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" source="GqL3FiBA-2XBWiuvz_Ew-120" style="endArrow=classic;startArrow=classic;html=1;rounded=0;exitX=0.385;exitY=0.036;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="100" y="120" as="sourcePoint" />
+            <mxPoint x="90" y="70" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-131" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;container=0;" value="10b. Deploy stack (Full Build)" vertex="1">
+          <mxGeometry height="30" width="105" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-132" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="endArrow=classic;startArrow=classic;html=1;rounded=0;exitX=0.385;exitY=0.036;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.52;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-129" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="373.25" y="185" as="sourcePoint" />
+            <mxPoint x="373.25" y="60" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-133" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;container=0;" value="Creates" vertex="1">
+          <mxGeometry height="30" width="60" x="340" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-134" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="endArrow=classic;html=1;rounded=1;curved=0;dashed=1;" target="GqL3FiBA-2XBWiuvz_Ew-122" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="570" y="500" />
+              <mxPoint x="570" y="220" />
+            </Array>
+            <mxPoint x="200" y="500" as="sourcePoint" />
+            <mxPoint x="250" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-135" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" style="endArrow=none;html=1;rounded=1;entryX=0.353;entryY=-0.059;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;curved=0;strokeColor=#FF3333;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-121" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="39" y="570" />
+              <mxPoint x="90" y="570" />
+              <mxPoint x="90" y="283" />
+              <mxPoint x="89" y="283" />
+            </Array>
+            <mxPoint x="40" y="575" as="sourcePoint" />
+            <mxPoint x="-29" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-137" edge="1" parent="GqL3FiBA-2XBWiuvz_Ew-119" source="GqL3FiBA-2XBWiuvz_Ew-128" style="endArrow=classic;html=1;rounded=0;strokeColor=#DD3522;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GqL3FiBA-2XBWiuvz_Ew-129" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-138" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-137" style="edgeLabel;resizable=0;html=1;align=center;verticalAlign=middle;fontColor=#a02218;" value="10. PutRolePolicy&lt;br&gt;(scoped IAM)" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-139" edge="1" parent="1" source="GqL3FiBA-2XBWiuvz_Ew-74" style="endArrow=classic;html=1;rounded=1;edgeStyle=orthogonalEdgeStyle;curved=0;strokeColor=#8C4FFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-92" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="25" />
+              <mxPoint x="809" y="25" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-140" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-139" style="edgeLabel;resizable=0;html=1;align=center;verticalAlign=middle;fontColor=#5b2ea6;" value="5. Open AI Lab Builder + upload document" vertex="1">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-141" edge="1" parent="1" source="GqL3FiBA-2XBWiuvz_Ew-74" style="endArrow=classic;html=1;rounded=1;edgeStyle=orthogonalEdgeStyle;curved=0;strokeColor=#4b5168;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="GqL3FiBA-2XBWiuvz_Ew-129" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="960" />
+              <mxPoint x="1780" y="960" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-142" connectable="0" parent="GqL3FiBA-2XBWiuvz_Ew-141" style="edgeLabel;resizable=0;html=1;align=center;verticalAlign=middle;fontColor=#2b3245;" value="11. Switch Role → build in AWS Console" vertex="1">
+          <mxGeometry relative="1" x="-0.4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-143" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1a1f36;" value="Innovation Sandbox — AI Lab Builder Architecture &amp; Service Flow" vertex="1">
+          <mxGeometry height="36" width="1000" x="80" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-144" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;fontColor=#3b4a66;strokeColor=#cfd6e6;fillColor=#f7f9ff;rounded=1;spacing=8;" value="Flow&#xa;1–4  Lease: student requests, admin approves, ISB provisions a sandbox and deploys the Blueprint (roles).&#xa;5–8  Build: student opens AI Lab Builder, uploads the lab doc; Lambda calls Bedrock, saves the lab in DynamoDB.&#xa;9–11 Grant: Lambda assumes the sandbox deployer role and attaches scoped IAM (10) or deploys a stack (10b); student switches in and builds (11).&#xa;12   Verify: Lambda runs AI-generated read-only checks against the sandbox to confirm completion." vertex="1">
+          <mxGeometry height="140" width="960" x="270" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="GqL3FiBA-2XBWiuvz_Ew-136" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#01A88D;verticalAlign=top;fontStyle=1;fontColor=#0a6b5b;fontSize=13;" value="Sandbox Account (provisioned per lease) · AWS Nuke wipes it at lease end" vertex="1">
+          <mxGeometry height="680" width="580" x="1320" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontColor=#3b4a66;fontSize=14;" value="Account Lifecycle &amp; Automated Cleanup — AWS Nuke recycling" vertex="1">
+          <mxGeometry x="80" y="1010" width="1660" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-new" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9AA0B8;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="New AWS Account&#10;(moved to Entry OU)" vertex="1">
+          <mxGeometry x="120" y="1085" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-clean1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD3522;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="Initial CleanUp&#10;AWS Nuke wipes the account" vertex="1">
+          <mxGeometry x="330" y="1085" width="175" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-avail" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7AA116;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="Available&#10;(ready in account pool)" vertex="1">
+          <mxGeometry x="565" y="1085" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-active" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2E27AD;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="Active&#10;student is using the sandbox" vertex="1">
+          <mxGeometry x="775" y="1085" width="180" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-limit" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7157B;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="Cost OR time limit reached&#10;(budget / duration threshold)" vertex="1">
+          <mxGeometry x="1015" y="1085" width="195" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-freeze" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ED7100;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="Freeze / Terminate lease&#10;revoke student access" vertex="1">
+          <mxGeometry x="1270" y="1085" width="175" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-clean2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD3522;strokeColor=none;fontColor=#ffffff;fontSize=11;fontStyle=1;" value="CleanUp&#10;AWS Nuke wipes everything" vertex="1">
+          <mxGeometry x="1505" y="1085" width="175" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-monitor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#01A88D;strokeColor=none;fontColor=#ffffff;fontSize=10;fontStyle=1;" value="AWS Budgets (cost) + Lease duration timer&#10;EventBridge / Lambda watch the Active lease" vertex="1">
+          <mxGeometry x="905" y="1210" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-quar" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A02218;strokeColor=none;fontColor=#ffffff;fontSize=10;fontStyle=1;" value="Quarantine&#10;(cleanup failed → admin fixes &amp; retries)" vertex="1">
+          <mxGeometry x="1505" y="1210" width="175" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lc-note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=10;fontColor=#5b6478;" value="The leased Sandbox Account (above) is one pool account in the Active state. When the time or cost limit runs out, AWS Nuke wipes it and it returns to Available — recycled for the next student." vertex="1">
+          <mxGeometry x="120" y="1210" width="620" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="lce1" edge="1" parent="1" source="lc-new" target="lc-clean1" value="add account" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#4b5168;fontColor=#2b3245;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce2" edge="1" parent="1" source="lc-clean1" target="lc-avail" value="cleaned" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#4b5168;fontColor=#2b3245;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce3" edge="1" parent="1" source="lc-avail" target="lc-active" value="lease approved / assigned" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#4b5168;fontColor=#2b3245;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce4" edge="1" parent="1" source="lc-active" target="lc-limit" value="student works…" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#4b5168;fontColor=#2b3245;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce5" edge="1" parent="1" source="lc-limit" target="lc-freeze" value="threshold hit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#E7157B;fontColor=#a10d57;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce6" edge="1" parent="1" source="lc-freeze" target="lc-clean2" value="start cleanup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;strokeColor=#DD3522;fontColor=#a02218;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce7" edge="1" parent="1" source="lc-clean2" target="lc-avail" value="recycled → back to Available" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;strokeColor=#7AA116;fontColor=#4d6b0e;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1592" y="1188" />
+              <mxPoint x="640" y="1188" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lce8" edge="1" parent="1" source="lc-monitor" target="lc-limit" value="monitors cost &amp; time" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;strokeColor=#01A88D;fontColor=#0a6b5b;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lce9" edge="1" parent="1" source="lc-clean2" target="lc-quar" value="if Nuke fails" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;strokeColor=#A02218;fontColor=#a02218;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

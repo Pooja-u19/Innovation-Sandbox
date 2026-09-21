@@ -340,18 +340,47 @@ Resources:
           # complete the lab manually — no CFN, no deployment.
           SYS_PERMISSIONS: !Sub
             - >-
-              Read the following lab document and identify which AWS services
-              the student will need IAM permissions for to complete the lab
-              by building the infrastructure manually in the AWS Console.
-              Output ONLY a JSON object: {"services":["ec2","s3","rds"],"explanation":"<one short paragraph>"}.
-              Each entry must be a valid AWS IAM service prefix in lowercase
-              (e.g. ec2, s3, rds, dynamodb, lambda, sns, sqs, apigateway,
-              elasticloadbalancing, autoscaling, route53, cloudfront,
-              kinesis, firehose, glue, athena, stepfunctions, eventbridge).
-              Do NOT include iam, organizations, account, or sts.
-              Restrict yourself to services available in regions ${RegionList}.
-              Maximum 12 services. Be precise — list only services explicitly
-              required by the lab content plus their direct runtime dependencies.
+              Read the lab document and list the AWS services the student needs
+              IAM permissions for to build the lab manually in the AWS Console.
+
+              Output ONLY this JSON:
+              {"services":[{"service":"lambda","quote":"AWSLambda_FullAccess"}],"explanation":"<one short paragraph>"}
+
+              For EACH service:
+              - "service" = the exact lowercase AWS IAM prefix. Use the REAL
+                prefix, not the product name: cognito-idp (not cognito), states
+                (not stepfunctions), ecr for a container/image registry.
+              - "quote" = a string copied VERBATIM from the document that proves
+                the service is required. Prefer an AWS managed-policy name (e.g.
+                AmazonS3FullAccess) or an IAM action (e.g. iam:PassRole) if the
+                document contains one.
+
+              RULES:
+
+              1. Include EVERY service named anywhere in the document -
+              including services named only inside AWS managed-policy names
+              (AmazonSNSFullAccess -> sns) or IAM action strings.
+
+              2. NEVER infer compute or hosting. The words serverless, function,
+              microservice, application, API, backend or deploy do NOT imply
+              ec2, ecs, eks, lambda or fargate. Include a compute service ONLY
+              if the document names it. Networking (VPC, subnet, security group,
+              route table, gateway) belongs to the ec2 prefix - list ec2 when
+              the document requires any of those.
+
+              3. Do NOT list cloudformation, cloudwatch or logs (always
+              granted). Never list organizations, account or sts.
+
+              4. Do NOT list supporting services a primary service uses
+              internally - dependencies are added automatically.
+
+              5. AWS CLI, console, SDK and terminal are access methods, not
+              services.
+
+              6. If you cannot copy a real quote from the document for a
+              service, DO NOT include it. Over-granting is a failure.
+
+              Only services available in regions ${RegionList}. Maximum 15.
             - RegionList: !Join [",", !Ref AllowedRegions]
       # Lambda code lives in S3 because the v3 handler (with caching) is
       # too big to fit in CloudFormation's 4096-char inline-code limit.

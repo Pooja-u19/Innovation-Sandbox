@@ -28,6 +28,12 @@ const {
   IAMClient,
   PutRolePolicyCommand,
   DeleteRolePolicyCommand,
+  ListRolesCommand,
+  ListRolePoliciesCommand,
+  GetRolePolicyCommand,
+  ListAttachedRolePoliciesCommand,
+  GetPolicyCommand,
+  GetPolicyVersionCommand,
 } = require('@aws-sdk/client-iam');
 const { DynamoDBClient, ListTablesCommand } = require('@aws-sdk/client-dynamodb');
 const {
@@ -48,6 +54,11 @@ const { RDSClient, DescribeDBInstancesCommand } = require('@aws-sdk/client-rds')
 const { SNSClient, ListTopicsCommand } = require('@aws-sdk/client-sns');
 const { SQSClient, ListQueuesCommand } = require('@aws-sdk/client-sqs');
 const { CloudWatchLogsClient, DescribeLogGroupsCommand } = require('@aws-sdk/client-cloudwatch-logs');
+const { APIGatewayClient, GetRestApisCommand, GetStagesCommand } = require('@aws-sdk/client-api-gateway');
+const { BedrockAgentClient, ListAgentsCommand } = require('@aws-sdk/client-bedrock-agent');
+const { SageMakerClient, ListEndpointsCommand, ListModelsCommand, ListTrainingJobsCommand } = require('@aws-sdk/client-sagemaker');
+const { CloudWatchClient, DescribeAlarmsCommand, ListDashboardsCommand } = require('@aws-sdk/client-cloudwatch');
+const { ResourceGroupsTaggingAPIClient, GetResourcesCommand } = require('@aws-sdk/client-resource-groups-tagging-api');
 
 const bedrock = new BedrockRuntimeClient({});
 const sts = new STSClient({});
@@ -110,23 +121,160 @@ const SERVICE_NAME_OVERRIDES = {
 };
 
 // Services we should never grant via the per-lab policy.
+// Never grant these to a student, even as an inferred dependency.
+// (iam and sts are NOT here anymore - they are handled specially in
+// buildLabPolicy: scoped IAM execution-role management + sts identity only.)
 const SERVICE_DENYLIST = new Set([
-  'iam',
   'organizations',
   'account',
-  'sts',
 ]);
 
-// Baseline services every lab needs regardless of what the AI generated.
-// CloudFormation for the student to see their stack; SSM for browser-based
-// EC2 connect; CloudWatch / Logs for diagnostics.
+// Service dependency graph. Many AWS services cannot function without other
+// services they call internally (execution roles, networking, container
+// registry, logging, ...). When a lab uses a "primary" service we auto-add its
+// dependencies so students don't hit AccessDenied on things they never listed.
+// Keys and values are IAM service prefixes (lowercase).
+const SERVICE_DEPENDENCIES = {
+  sagemaker: ['iam', 'ec2', 'ecr', 'logs', 'cloudwatch', 'sts', 's3', 'kms', 'application-autoscaling'],
+  // EC2 labs need a way to get INTO the instance. ec2-instance-connect backs
+  // the console "Connect" button (its own prefix - "ec2:*" does NOT cover
+  // ec2-instance-connect:SendSSHPublicKey); ssm/ssmmessages/ec2messages back
+  // Session Manager. These live HERE rather than in BASELINE_SERVICES so only
+  // labs that actually provision EC2 receive them.
+  ec2: ['ec2-instance-connect', 'ssm', 'ssmmessages', 'ec2messages', 'iam'],
+  // Plain Lambda does NOT need ec2. Only a VPC-attached Lambda does (it creates
+  // ENIs) - and in that case the lab document will mention a VPC/subnet and the
+  // AI will list ec2 itself, which then pulls in the ec2 deps above.
+  lambda: ['iam', 'logs'],
+  glue: ['iam', 's3', 'logs', 'ec2'],
+  ecs: ['iam', 'ec2', 'ecr', 'logs', 'elasticloadbalancing'],
+  eks: ['iam', 'ec2', 'ecr', 'logs'],
+  batch: ['iam', 'ec2', 'ecs', 'ecr', 'logs'],
+  emr: ['iam', 'ec2', 's3', 'logs'],
+  states: ['iam', 'logs'],
+  stepfunctions: ['iam', 'logs'],
+  codebuild: ['iam', 'logs', 's3'],
+  codepipeline: ['iam', 's3'],
+  apigateway: ['iam', 'logs'],
+  firehose: ['iam', 's3', 'logs'],
+  kinesis: ['iam', 'logs'],
+  rds: ['ec2', 'kms', 'logs'],
+  elasticbeanstalk: ['iam', 'ec2', 's3', 'cloudformation', 'autoscaling', 'elasticloadbalancing'],
+  autoscaling: ['ec2', 'iam'],
+  transcribe: ['iam', 's3'],
+  comprehend: ['iam', 's3'],
+  rekognition: ['iam', 's3'],
+  bedrock: ['iam', 's3'],
+  cloudformation: ['iam'],
+};
+
+// Expand a service list to include the internal dependencies of each service.
+function expandDependencies(services) {
+  const out = new Set(services);
+  for (const s of services) {
+    const deps = SERVICE_DEPENDENCIES[s];
+    if (deps) deps.forEach((d) => out.add(d));
+  }
+  return Array.from(out);
+}
+
+// Read-only IAM: always granted so the IAM console dashboard loads and the
+// student can list/inspect roles, policies, users and groups. All read-only -
+// the console Dashboard itself calls iam:GetAccountSummary /
+// GetAccountPasswordPolicy / ListAccountAliases on load, which is why an
+// iam-lab used to fail with "Access denied to iam:GetAccountSummary".
+const IAM_READONLY_ACTIONS = [
+  // Account-level (IAM Dashboard load)
+  'iam:GetAccountSummary', 'iam:GetAccountPasswordPolicy', 'iam:ListAccountAliases',
+  'iam:GenerateCredentialReport', 'iam:GetCredentialReport',
+  // Roles & policies
+  'iam:ListRoles', 'iam:GetRole', 'iam:ListRolePolicies', 'iam:GetRolePolicy',
+  'iam:ListAttachedRolePolicies', 'iam:ListPolicies', 'iam:GetPolicy',
+  'iam:GetPolicyVersion', 'iam:ListPolicyVersions', 'iam:ListInstanceProfiles',
+  'iam:ListInstanceProfilesForRole', 'iam:GetInstanceProfile', 'iam:ListRoleTags',
+  // Users & groups (read-only browsing)
+  'iam:ListUsers', 'iam:GetUser', 'iam:GetLoginProfile', 'iam:ListAccessKeys',
+  'iam:ListUserPolicies', 'iam:GetUserPolicy', 'iam:ListAttachedUserPolicies',
+  'iam:ListGroups', 'iam:GetGroup', 'iam:ListGroupsForUser', 'iam:ListGroupPolicies',
+  'iam:GetGroupPolicy', 'iam:ListAttachedGroupPolicies', 'iam:ListUserTags',
+  'iam:ListMFADevices', 'iam:ListVirtualMFADevices', 'iam:ListSSHPublicKeys',
+  'iam:ListSigningCertificates', 'iam:ListServiceSpecificCredentials',
+  // Identity providers & certs (console panels)
+  'iam:ListSAMLProviders', 'iam:ListOpenIDConnectProviders', 'iam:ListServerCertificates',
+];
+// Execution-role management: granted only when a lab's services need to create
+// and pass service roles (SageMaker, Lambda, Glue, ECS ...).
+const IAM_EXECUTION_ACTIONS = [
+  'iam:CreateRole', 'iam:DeleteRole', 'iam:PutRolePolicy', 'iam:DeleteRolePolicy',
+  'iam:AttachRolePolicy', 'iam:DetachRolePolicy', 'iam:PassRole',
+  'iam:UpdateAssumeRolePolicy', 'iam:CreateServiceLinkedRole', 'iam:DeleteServiceLinkedRole',
+  'iam:CreateInstanceProfile', 'iam:DeleteInstanceProfile',
+  'iam:AddRoleToInstanceProfile', 'iam:RemoveRoleFromInstanceProfile',
+  'iam:CreatePolicy', 'iam:DeletePolicy', 'iam:CreatePolicyVersion', 'iam:DeletePolicyVersion',
+  'iam:TagRole', 'iam:UntagRole',
+];
+// Belt-and-suspenders hard deny: for the DEFAULT case a student can never
+// create IAM users / access keys / change the account password policy.
+const IAM_DANGEROUS_DENY = [
+  'iam:CreateUser', 'iam:DeleteUser', 'iam:CreateAccessKey', 'iam:DeleteAccessKey',
+  'iam:CreateLoginProfile', 'iam:UpdateLoginProfile', 'iam:PutUserPolicy',
+  'iam:AttachUserPolicy', 'iam:UpdateAccountPasswordPolicy',
+  'iam:CreateSAMLProvider', 'iam:CreateOpenIDConnectProvider',
+];
+
+// Full IAM user/group lifecycle (INCLUDING access keys). Granted ONLY for labs
+// that explicitly teach IAM user management (see requiresIamUserManagement) and
+// that already include the iam service. Safe-ish because the sandbox is
+// SCP-restricted, region-locked, budget-capped, and AWS-Nuked at lease end -
+// so any keys created here only work inside this ephemeral account.
+const IAM_USER_MANAGEMENT_ACTIONS = [
+  'iam:CreateUser', 'iam:DeleteUser', 'iam:TagUser', 'iam:UntagUser',
+  'iam:CreateLoginProfile', 'iam:UpdateLoginProfile', 'iam:DeleteLoginProfile',
+  'iam:AttachUserPolicy', 'iam:DetachUserPolicy', 'iam:PutUserPolicy', 'iam:DeleteUserPolicy',
+  'iam:CreateAccessKey', 'iam:DeleteAccessKey', 'iam:UpdateAccessKey',
+  'iam:CreateGroup', 'iam:DeleteGroup', 'iam:AddUserToGroup', 'iam:RemoveUserFromGroup',
+  'iam:PutGroupPolicy', 'iam:DeleteGroupPolicy', 'iam:AttachGroupPolicy', 'iam:DetachGroupPolicy',
+];
+
+// Even when IAM user management is allowed, these stay hard-denied - they alter
+// ACCOUNT-WIDE authentication / federation, not per-user lab resources.
+const IAM_ACCOUNT_HARD_DENY = [
+  'iam:UpdateAccountPasswordPolicy', 'iam:DeleteAccountPasswordPolicy',
+  'iam:CreateSAMLProvider', 'iam:DeleteSAMLProvider', 'iam:UpdateSAMLProvider',
+  'iam:CreateOpenIDConnectProvider', 'iam:DeleteOpenIDConnectProvider',
+];
+
+// Phrases that mark a lab as explicitly teaching the IAM USER (not role)
+// lifecycle. Only then do we relax the user/access-key deny. A lab that just
+// needs iam:PassRole for a service role contains none of these, so it stays
+// locked down - least privilege by default.
+const IAM_USER_INTENT = [
+  'iam user', 'create user', 'create an iam user', 'create a user', 'new iam user',
+  'delete user', 'user account', 'access key', 'login profile',
+  'programmatic access', 'add user', 'iam group',
+];
+function requiresIamUserManagement(docText) {
+  const hay = String(docText || '').toLowerCase();
+  return IAM_USER_INTENT.some((p) => hay.indexOf(p) !== -1);
+}
+
+// Baseline services EVERY lab receives regardless of what the document says.
+// KEEP THIS LIST MINIMAL - anything added here is granted even to labs that
+// have no use for it, which breaks least privilege.
+// CloudFormation so the student can deploy/inspect their own stack;
+// CloudWatch + Logs so they can debug. Nothing else belongs here.
+// EC2 connectivity (ec2-instance-connect / ssm / ssmmessages / ec2messages) is
+// deliberately NOT here - it hangs off `ec2` in SERVICE_DEPENDENCIES so only
+// EC2 labs get it.
+// cloudshell is safe to grant universally: CloudShell runs AS the student's
+// existing role, so it adds NO new AWS permissions - it only changes HOW they
+// call the APIs they already have. Without it "run this in the AWS CLI" labs
+// fail because the student cannot open a shell at all. Allowed by the ISB SCP.
 const BASELINE_SERVICES = [
   'cloudformation',
   'cloudwatch',
   'logs',
-  'ssm',
-  'ssmmessages',
-  'ec2messages',
+  'cloudshell',
 ];
 
 function response(statusCode, body) {
@@ -359,7 +507,8 @@ function resourceTypesToServices(resourceTypes) {
   for (const rt of resourceTypes) {
     for (const svc of resourceTypeToServices(rt)) services.add(svc);
   }
-  return Array.from(services).sort();
+  const withDeps = expandDependencies(Array.from(services)).filter((s) => !SERVICE_DENYLIST.has(s));
+  return Array.from(new Set(withDeps)).sort();
 }
 
 // Extract resource types from generated YAML directly. We don't trust the
@@ -376,21 +525,81 @@ function extractResourceTypesFromYaml(yaml) {
 // Build a single Allow statement with all required service prefixes.
 // IAM limits: per-role total inline policy size is 10240 bytes; this
 // policy is ~50-300 bytes for typical labs.
-function buildLabPolicy(services) {
-  return JSON.stringify({
-    Version: '2012-10-17',
-    Statement: [{
+function buildLabPolicy(services, opts) {
+  const allowIamUsers = !!(opts && opts.allowIamUsers);
+  const svc = new Set(services);
+  // Grant service:* for everything except iam/sts (handled specially below).
+  const wildcard = services.filter((s) => s !== 'iam' && s !== 'sts');
+  const statements = [];
+  if (wildcard.length > 0) {
+    statements.push({
       Sid: 'LabScopedAccess',
       Effect: 'Allow',
-      Action: services.map((s) => s + ':*'),
+      Action: wildcard.map((s) => s + ':*'),
       Resource: '*',
-    }],
-  });
+    });
+  }
+  // Baseline read-only IAM so the console can list/inspect roles & policies.
+  statements.push({ Sid: 'IamReadOnly', Effect: 'Allow', Action: IAM_READONLY_ACTIONS, Resource: '*' });
+  // If any service in this lab needs to create/pass execution roles (SageMaker,
+  // Lambda, Glue, ECS ...), grant scoped execution-role management.
+  if (svc.has('iam')) {
+    statements.push({ Sid: 'IamExecutionRoleManagement', Effect: 'Allow', Action: IAM_EXECUTION_ACTIONS, Resource: '*' });
+    if (allowIamUsers) {
+      // Lab explicitly teaches IAM user management -> grant full user/group
+      // lifecycle (incl. access keys), but keep account-wide auth/federation
+      // changes denied.
+      statements.push({ Sid: 'IamUserManagement', Effect: 'Allow', Action: IAM_USER_MANAGEMENT_ACTIONS, Resource: '*' });
+      statements.push({ Sid: 'DenyAccountWideIam', Effect: 'Deny', Action: IAM_ACCOUNT_HARD_DENY, Resource: '*' });
+    } else {
+      // Default: hard-deny user/access-key creation.
+      statements.push({ Sid: 'DenyDangerousIam', Effect: 'Deny', Action: IAM_DANGEROUS_DENY, Resource: '*' });
+    }
+  }
+  // STS identity lookup (never full sts:*): needed by SageMaker/console.
+  if (svc.has('sts')) {
+    statements.push({ Sid: 'StsIdentity', Effect: 'Allow', Action: ['sts:GetCallerIdentity', 'sts:GetSessionToken'], Resource: '*' });
+  }
+  return JSON.stringify({ Version: '2012-10-17', Statement: statements });
+}
+
+// IAM caps the TOTAL size of all inline policies on a single role at 10,240
+// bytes. Every grant writes a lab-<labId> policy, so repeated grants against
+// the same sandbox used to pile up until IAM rejected them with
+// "Maximum policy size of 10240 bytes exceeded for role LabPermsRole".
+// A sandbox is leased to one student working one lab at a time, so the newest
+// grant supersedes earlier ones: drop every other lab-* policy first.
+async function prunePreviousLabPolicies(iam, roleName, keepPolicyName) {
+  const stale = [];
+  let marker;
+  do {
+    const page = await iam.send(new ListRolePoliciesCommand({
+      RoleName: roleName,
+      Marker: marker,
+    }));
+    (page.PolicyNames || []).forEach((n) => {
+      if (n.startsWith('lab-') && n !== keepPolicyName) stale.push(n);
+    });
+    marker = page.IsTruncated ? page.Marker : undefined;
+  } while (marker);
+  for (const name of stale) {
+    try {
+      await iam.send(new DeleteRolePolicyCommand({
+        RoleName: roleName,
+        PolicyName: name,
+      }));
+    } catch (e) {
+      // Non-fatal - keep pruning the rest. If the role is still over the size
+      // limit, the PutRolePolicy below surfaces the real error to the caller.
+      console.warn('prune failed for ' + name + ': ' + (e && e.message));
+    }
+  }
+  return stale;
 }
 
 // Attach per-lab inline policy to AILabAccessRole in the sandbox.
-// PolicyName format: lab-<labId>. Each lab gets its own named policy so
-// multiple labs in the same sandbox accumulate independent permissions.
+// PolicyName format: lab-<labId>. Earlier lab-* policies are pruned first so
+// the role never exceeds the IAM inline-policy size limit.
 async function attachLabPolicy(sandboxAccountId, labId, resourceTypes) {
   const services = resourceTypesToServices(resourceTypes);
   const policyDocument = buildLabPolicy(services);
@@ -402,24 +611,199 @@ async function attachLabPolicy(sandboxAccountId, labId, resourceTypes) {
   const iam = new IAMClient({ credentials: r.credentials });
   const accessRoleName = (r.usedRoleName === DUAL_DEPLOYER_ROLE_NAME)
     ? DUAL_ACCESS_ROLE_NAME : ACCESS_ROLE_NAME;
+  const policyName = 'lab-' + labId;
+  const pruned = await prunePreviousLabPolicies(iam, accessRoleName, policyName);
   await iam.send(new PutRolePolicyCommand({
     RoleName: accessRoleName,
-    PolicyName: 'lab-' + labId,
+    PolicyName: policyName,
     PolicyDocument: policyDocument,
   }));
-  return { services, policyDocument, accessRoleName };
+  return { services, policyDocument, accessRoleName, pruned };
+}
+
+// Keywords that indicate a service is EXPLICITLY required by the lab document.
+// Used to (a) force-include services the student named that the model missed,
+// and (b) strip compute/database services the model hallucinated. Matching is
+// word-boundary, case-insensitive, over the document + additional notes.
+const SERVICE_KEYWORDS = {
+  ec2: ['ec2', 'vpc', 'subnet', 'security group', 'key pair', 'keypair',
+    'elastic ip', 'internet gateway', 'route table', 'nat gateway',
+    'ec2 instance', 'ebs', 'virtual machine', 'auto scaling'],
+  lambda: ['lambda'],
+  dynamodb: ['dynamodb', 'dynamo'],
+  s3: ['s3', 'bucket'],
+  rds: ['rds', 'aurora', 'mysql', 'postgres', 'postgresql', 'mariadb', 'relational database'],
+  ecs: ['ecs', 'fargate', 'container service', 'express mode'],
+  ecr: ['ecr', 'container registry', 'image repository', 'docker image'],
+  eks: ['eks', 'kubernetes', 'k8s'],
+  codebuild: ['codebuild', 'code build', 'build project'],
+  codepipeline: ['codepipeline', 'code pipeline'],
+  codecommit: ['codecommit'],
+  sns: ['sns'],
+  sqs: ['sqs', 'message queue'],
+  apigateway: ['api gateway', 'apigateway', 'rest api', 'http api'],
+  iam: ['iam'],
+  cognito: ['cognito', 'user pool', 'identity pool'],
+  sagemaker: ['sagemaker', 'sage maker'],
+  bedrock: ['bedrock'],
+  glue: ['glue'],
+  athena: ['athena'],
+  kinesis: ['kinesis'],
+  firehose: ['firehose'],
+  redshift: ['redshift'],
+  elasticache: ['elasticache', 'redis', 'memcached'],
+  cloudfront: ['cloudfront'],
+  route53: ['route 53', 'route53', 'hosted zone'],
+  states: ['step function', 'state machine'],
+  efs: ['efs', 'elastic file system'],
+  elasticbeanstalk: ['beanstalk'],
+};
+
+// Compute + stateful data services the model loves to invent ("serverless" ->
+// lambda, "store data" -> dynamodb). These are granted ONLY when the document
+// names them explicitly; otherwise they are dropped as hallucinations.
+const INFER_REQUIRES_EXPLICIT = new Set([
+  'ec2', 'lambda', 'ecs', 'eks', 'fargate', 'batch', 'lightsail', 'apprunner',
+  'elasticbeanstalk', 'dynamodb', 'rds', 'elasticache', 'documentdb', 'neptune',
+  'redshift', 'memorydb', 'timestream',
+]);
+
+// Short tokens that MUST match as whole words - substring matching would
+// false-positive on common English (e.g. "weeks"->eks, "towards"->rds,
+// "specs"->ecs, "chefs"->efs, "webserver"->ebs, "redistribute"->redis).
+// Everything else matches by substring, which deliberately ALSO catches
+// plurals ("Lambdas" -> lambda) and concatenated AWS managed-policy names
+// ("AmazonAPIGatewayAdministrator" -> apigateway, "AmazonSNSFullAccess" ->
+// sns, "IAMFullAccess" -> iam) - the forms that broke the fan-out lab.
+const BOUNDARY_ONLY_KEYWORDS = new Set(['rds', 'eks', 'ecs', 'ecr', 'efs', 'ebs', 'redis']);
+
+// Which services does the lab text name outright? Matching is tolerant on
+// purpose: a MISSED explicit service means a broken lab, which is worse than a
+// rare minor over-grant, so distinctive tokens use substring matching.
+function detectExplicitServices(text) {
+  const hay = String(text || '').toLowerCase();
+  const found = new Set();
+  for (const svc of Object.keys(SERVICE_KEYWORDS)) {
+    for (const kw of SERVICE_KEYWORDS[svc]) {
+      const hit = BOUNDARY_ONLY_KEYWORDS.has(kw)
+        ? new RegExp('\\b' + kw + '\\b').test(hay)
+        : hay.indexOf(kw) !== -1;
+      if (hit) { found.add(svc); break; }
+    }
+  }
+  return found;
+}
+
+// Lowercase + collapse whitespace, for grounding comparisons.
+function normalizeText(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// Pull IAM service prefixes straight out of action strings in the document
+// ("iam:PassRole" -> iam, "s3:GetObject" -> s3). Fully generic, no table -
+// anything the doc spells out as an IAM action is unambiguously required.
+function extractActionPrefixes(text) {
+  const out = new Set();
+  const re = /\b([a-z][a-z0-9-]{1,30}):[A-Za-z*]/g;
+  const hay = String(text || '');
+  let m;
+  while ((m = re.exec(hay)) !== null) out.add(m[1].toLowerCase());
+  return out;
+}
+
+// Does the document literally contain this service prefix as a token? Short /
+// ambiguous prefixes use word boundaries (BOUNDARY_ONLY_KEYWORDS). This is the
+// GENERIC compute/DB gate: a quote about "serverless functions" cannot smuggle
+// in lambda unless the document actually names lambda.
+function docContainsPrefix(text, prefix) {
+  const hay = String(text || '').toLowerCase();
+  const p = String(prefix || '').toLowerCase();
+  if (!p) return false;
+  if (BOUNDARY_ONLY_KEYWORDS.has(p) || p.length <= 3) {
+    return new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(hay);
+  }
+  return hay.indexOf(p) !== -1;
+}
+
+// GROUNDING (the production-grade, keyword-free anti-hallucination step).
+// The model returns [{service, quote}]. Keep a service only if its cited quote
+// actually appears in the document. A fabricated service ("store data" ->
+// dynamodb) cannot cite a real quote, so it is dropped - for ANY service, with
+// no per-service configuration. Items returned as bare strings, or objects
+// without a quote (older prompt / non-compliant model), are kept and left to
+// reconcileServices to gate. Returns a plain array of lowercase prefixes.
+function groundServices(raw, docText) {
+  const norm = normalizeText(docText);
+  const kept = [];
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (typeof item === 'string') { kept.push(item.toLowerCase().trim()); continue; }
+    if (!item || typeof item !== 'object') continue;
+    const svc = String(item.service || '').toLowerCase().trim();
+    if (!svc) continue;
+    const quote = normalizeText(item.quote);
+    if (!quote || norm.indexOf(quote) !== -1) kept.push(svc);
+    // else: quote not found in document -> ungrounded -> dropped
+  }
+  return kept;
+}
+
+// Reconcile the (already grounded) service list against the document.
+// FLOOR: add services the document names outright - via keyword detection AND
+//        generic IAM-action extraction ("iam:PassRole" -> iam).
+// CEILING: a compute/DB service survives only if the document literally names
+//        its prefix (generic docContainsPrefix, NOT a hand-maintained list) -
+//        this is what stops "OpenFaaS serverless" from pulling in lambda while
+//        still allowing "AWSLambda_FullAccess" through.
+function reconcileServices(aiServices, docText) {
+  const explicit = detectExplicitServices(docText);
+  extractActionPrefixes(docText).forEach((p) => explicit.add(p));
+  const out = new Set(aiServices);
+  explicit.forEach((s) => out.add(s));
+  for (const s of Array.from(out)) {
+    if (INFER_REQUIRES_EXPLICIT.has(s) && !explicit.has(s) && !docContainsPrefix(docText, s)) {
+      out.delete(s);
+    }
+  }
+  return Array.from(out);
+}
+
+// Friendly / logical service names -> the real IAM prefix(es). Some AWS
+// services do not have a "<name>:*" prefix: Cognito is cognito-idp +
+// cognito-identity, Step Functions is states, etc. Without this a lab that
+// needs Cognito would get the INVALID action "cognito:*" and grant nothing.
+// Only prefixes present in the ISB SCP allowlist are listed here.
+const SERVICE_ALIASES = {
+  cognito: ['cognito-idp', 'cognito-identity'],
+  stepfunctions: ['states'],
+  'step-functions': ['states'],
+  sfn: ['states'],
+  apigatewayv2: ['apigateway'],
+};
+
+// Replace any logical/alias service name with its real IAM prefix(es).
+function expandAliases(services) {
+  const out = new Set();
+  for (const s of services) {
+    const real = SERVICE_ALIASES[s];
+    if (real) real.forEach((x) => out.add(x));
+    else out.add(s);
+  }
+  return Array.from(out);
 }
 
 // Permissions-only mode: clean a list of IAM service prefixes returned by
-// Bedrock. Lowercases, validates the slug shape, removes denylisted services,
-// dedupes, and unions with BASELINE_SERVICES so the student always gets the
-// console/logs/SSM minimum needed to actually USE the sandbox.
-function filterAndExpandServices(services) {
+// Bedrock, reconcile it against the document text (see reconcileServices),
+// resolve aliases to real IAM prefixes, expand dependencies, and union with
+// BASELINE_SERVICES so the student always gets the console/logs minimum.
+function filterAndExpandServices(services, docText) {
   const cleaned = (services || [])
     .map((s) => String(s || '').toLowerCase().trim())
     .filter((s) => /^[a-z0-9-]{2,32}$/.test(s))
     .filter((s) => !SERVICE_DENYLIST.has(s));
-  return Array.from(new Set(cleaned.concat(BASELINE_SERVICES))).sort();
+  const reconciled = reconcileServices(cleaned, docText || '');
+  const aliased = expandAliases(reconciled);
+  const withDeps = expandDependencies(aliased).filter((s) => !SERVICE_DENYLIST.has(s));
+  return Array.from(new Set(withDeps.concat(BASELINE_SERVICES))).sort();
 }
 
 // Permissions-only mode: attach a policy built directly from a service-prefix
@@ -428,19 +812,21 @@ function filterAndExpandServices(services) {
 // + LabPermsRole). On failure, falls back to the dual Blueprint roles
 // (DualPermsDeployerRole + LabDualPermsRole). Returns which access role
 // it actually wrote to, so the caller can record it for cleanup.
-async function attachServicesPolicy(sandboxAccountId, labId, services) {
-  const policyDocument = buildLabPolicy(services);
+async function attachServicesPolicy(sandboxAccountId, labId, services, opts) {
+  const policyDocument = buildLabPolicy(services, opts);
   const r = await assumeWithFallback(
     sandboxAccountId, PERMS_DEPLOYER_ROLE_NAME, DUAL_PERMS_DEPLOYER_ROLE_NAME);
   const iam = new IAMClient({ credentials: r.credentials });
   const accessRoleName = (r.usedRoleName === DUAL_PERMS_DEPLOYER_ROLE_NAME)
     ? DUAL_PERMS_ACCESS_ROLE_NAME : PERMS_ACCESS_ROLE_NAME;
+  const policyName = 'lab-' + labId;
+  const pruned = await prunePreviousLabPolicies(iam, accessRoleName, policyName);
   await iam.send(new PutRolePolicyCommand({
     RoleName: accessRoleName,
-    PolicyName: 'lab-' + labId,
+    PolicyName: policyName,
     PolicyDocument: policyDocument,
   }));
-  return { services, policyDocument, accessRoleName };
+  return { services, policyDocument, accessRoleName, pruned };
 }
 
 // Permissions-only mode: ask Bedrock to read the lab document and return a
@@ -593,16 +979,36 @@ const CHECKS_SYSTEM_PROMPT =
   '- sns_topic_exists {nameContains?}\n' +
   '- sqs_queue_exists {nameContains?}\n' +
   '- log_group_exists {nameContains?}\n' +
-  '- cfn_stack_complete {nameContains?}\n\n' +
+  '- cfn_stack_complete {nameContains?}\n' +
+  '- api_gateway_rest_api_exists {nameContains?, exactName?}\n' +
+  '- api_gateway_deployment_exists {nameContains?, exactName?}\n' +
+  '- iam_role_exists {nameContains?, exactName?, serviceAccess?}\n' +
+  '- bedrock_agent_exists {nameContains?}\n' +
+  '- sagemaker_endpoint_exists {nameContains?, status?}\n' +
+  '- sagemaker_model_exists {nameContains?}\n' +
+  '- sagemaker_training_job_completed {nameContains?}\n' +
+  '- cloudwatch_alarm_exists {nameContains?}\n' +
+  '- cloudwatch_dashboard_exists {nameContains?}\n' +
+  '- resource_exists {service, resourceType?, nameContains?}  ' +
+  '(GENERIC fallback — use this for ANY AWS resource not covered by a type ' +
+  'above; e.g. {"service":"kinesis","resourceType":"stream"} or ' +
+  '{"service":"secretsmanager"}. Prefer a specific type when one exists.)\n\n' +
+  'CRITICAL naming rule: each student works in their OWN isolated AWS sandbox ' +
+  'account, so you must NOT require resource names to contain any lab id or ' +
+  'guess a name. Do NOT set nameContains/exactName just to match a lab id. ' +
+  'Only set nameContains/exactName when the lab DOCUMENT itself gives a ' +
+  'specific required name. Otherwise omit them and just check the resource ' +
+  'EXISTS by type.\n' +
+  'For "create an IAM role that can access/invoke <service>" (e.g. Bedrock), ' +
+  'use iam_role_exists with {"serviceAccess":"<service-prefix>"} (e.g. ' +
+  '"bedrock") and NO nameContains — it passes when any role grants that ' +
+  'service, regardless of the role name.\n' +
   'Rules: derive checks ONLY from what the lab asks the student to build. ' +
-  'Prefer 3-8 checks. Keep params loose (use nameContains over exactName ' +
-  'unless the doc gives an exact name) so reasonable student naming still ' +
-  'passes. Do NOT require objects in a bucket (minObjects or s3_object_exists) ' +
-  'UNLESS the lab EXPLICITLY says to upload, put, or store files/objects — ' +
-  'creating or configuring a bucket does NOT require any objects. For ' +
-  '"enable versioning" use s3_bucket_versioning_enabled, never minObjects. ' +
-  'Each check must test exactly ONE requirement. Do not invent resources the ' +
-  'lab does not ask for. Return JSON only.';
+  'Prefer 3-8 checks. Use ONLY the types listed above (never invent a type). ' +
+  'Do NOT require objects in a bucket (minObjects or s3_object_exists) UNLESS ' +
+  'the lab EXPLICITLY says to upload/store files. For "enable versioning" use ' +
+  's3_bucket_versioning_enabled. Each check must test exactly ONE requirement. ' +
+  'Return JSON only.';
 
 // Ask Bedrock to derive completion checks from the lab document.
 async function generateChecks(document, prompt, labId) {
@@ -657,13 +1063,171 @@ function makeClients(creds) {
     sqs: new SQSClient(cfg),
     logs: new CloudWatchLogsClient(cfg),
     cfn: new CloudFormationClient(cfg),
+    apigw: new APIGatewayClient(cfg),
+    iam: new IAMClient(cfg),
+    bedrockagent: new BedrockAgentClient(cfg),
+    sagemaker: new SageMakerClient(cfg),
+    cw: new CloudWatchClient(cfg),
+    tagging: new ResourceGroupsTaggingAPIClient(cfg),
   };
+}
+
+// name-token -> Resource Groups Tagging API service prefix (where they differ).
+const TAG_SERVICE_MAP = {
+  stepfunctions: 'states', sfn: 'states', statemachine: 'states',
+  apigatewayv2: 'apigateway', cloudwatchlogs: 'logs',
+};
+
+// Build a "service" or "service:type" filter for the Tagging API from a check
+// type name (e.g. "sagemaker_endpoint_exists" -> "sagemaker:endpoint") or from
+// explicit {service, resourceType} params.
+function inferTagFilter(typeName, params) {
+  if (params && params.service) {
+    return params.resourceType ? params.service + ':' + params.resourceType : params.service;
+  }
+  const t = String(typeName || '').toLowerCase()
+    .replace(/_(exists|running|available|complete|completed|active|enabled|created|deployed|configured|present)$/, '');
+  const parts = t.split('_').filter(Boolean);
+  if (!parts.length) return null;
+  let service = TAG_SERVICE_MAP[parts[0]] || parts[0];
+  const resourceType = parts.length > 1 ? parts.slice(1).join('') : undefined;
+  return resourceType ? service + ':' + resourceType : service;
+}
+
+// Generic existence check via the Resource Groups Tagging API. Covers most
+// taggable AWS resources by service[:type], so an unknown check type still
+// gets a real pass/fail instead of "manual".
+async function genericResourceCheck(clients, check) {
+  const p = check.params || {};
+  const filter = inferTagFilter(check.type, p);
+  if (!filter) return { passed: false, detail: 'Could not determine what to verify for "' + check.type + '"' };
+  const service = filter.split(':')[0];
+  const tries = filter.indexOf(':') !== -1 ? [filter, service] : [filter];
+  try {
+    for (const f of tries) {
+      const out = await clients.tagging.send(new GetResourcesCommand({ ResourceTypeFilters: [f], ResourcesPerPage: 50 }));
+      let list = out.ResourceTagMappingList || [];
+      if (p.nameContains) list = list.filter((r) => ci(r.ResourceARN, p.nameContains));
+      if (list.length > 0) return { passed: true, detail: list.length + ' ' + f + ' resource(s) found' };
+    }
+    return { passed: false, detail: 'No "' + filter + '" resource found in the sandbox' };
+  } catch (e) {
+    return { passed: false, detail: 'Could not verify "' + filter + '": ' + (e.message || e) };
+  }
+}
+
+// Map the many check-type names the AI invents to the canonical types the
+// engine implements, so equivalent checks don't fall through to "manual".
+function normalizeCheckType(t) {
+  const aliases = {
+    api_gateway_exists: 'api_gateway_rest_api_exists',
+    apigateway_rest_api_exists: 'api_gateway_rest_api_exists',
+    rest_api_exists: 'api_gateway_rest_api_exists',
+    api_gateway_integration_exists: 'api_gateway_rest_api_exists',
+    api_gateway_stage_exists: 'api_gateway_deployment_exists',
+    bedrock_bot_exists: 'bedrock_agent_exists',
+    bedrock_chatbot_exists: 'bedrock_agent_exists',
+    iam_role_with_service_access: 'iam_role_exists',
+    sagemaker_endpoint: 'sagemaker_endpoint_exists',
+    sagemaker_realtime_endpoint_exists: 'sagemaker_endpoint_exists',
+    sagemaker_model: 'sagemaker_model_exists',
+    sagemaker_training_job_exists: 'sagemaker_training_job_completed',
+    cloudwatch_alarm: 'cloudwatch_alarm_exists',
+    alarm_exists: 'cloudwatch_alarm_exists',
+    cloudwatch_dashboard: 'cloudwatch_dashboard_exists',
+    dashboard_exists: 'cloudwatch_dashboard_exists',
+  };
+  return aliases[t] || t;
+}
+
+// Does an IAM role grant a given service (via inline or attached policies)?
+async function roleGrantsService(iam, roleName, service) {
+  const svc = String(service).toLowerCase().replace(/:.*$/, '');
+  const grants = (doc) => {
+    try {
+      const parsed = typeof doc === 'string' ? JSON.parse(decodeURIComponent(doc)) : doc;
+      const stmts = Array.isArray(parsed.Statement) ? parsed.Statement : [parsed.Statement];
+      for (const st of stmts) {
+        if (!st || st.Effect !== 'Allow') continue;
+        const actions = Array.isArray(st.Action) ? st.Action : [st.Action];
+        if (actions.some((a) => a === '*' || String(a).toLowerCase().startsWith(svc + ':'))) return true;
+      }
+    } catch (e) { /* ignore malformed */ }
+    return false;
+  };
+  try {
+    const inline = await iam.send(new ListRolePoliciesCommand({ RoleName: roleName }));
+    for (const pn of (inline.PolicyNames || [])) {
+      const gp = await iam.send(new GetRolePolicyCommand({ RoleName: roleName, PolicyName: pn }));
+      if (grants(gp.PolicyDocument)) return true;
+    }
+    const attached = await iam.send(new ListAttachedRolePoliciesCommand({ RoleName: roleName }));
+    for (const ap of (attached.AttachedPolicies || [])) {
+      if (ci(ap.PolicyName, svc)) return true; // e.g. "AmazonBedrockFullAccess"
+      try {
+        const pol = await iam.send(new GetPolicyCommand({ PolicyArn: ap.PolicyArn }));
+        const ver = pol.Policy && pol.Policy.DefaultVersionId;
+        if (ver) {
+          const pv = await iam.send(new GetPolicyVersionCommand({ PolicyArn: ap.PolicyArn, VersionId: ver }));
+          if (grants(pv.PolicyVersion && pv.PolicyVersion.Document)) return true;
+        }
+      } catch (e) { /* skip */ }
+    }
+  } catch (e) { /* role gone / no access */ }
+  return false;
 }
 
 // Execute a single check. Returns { passed, detail, manual? }.
 async function runOneCheck(clients, check) {
   const p = check.params || {};
-  switch (check.type) {
+  switch (normalizeCheckType(check.type)) {
+    case 'api_gateway_rest_api_exists': {
+      const out = await clients.apigw.send(new GetRestApisCommand({ limit: 500 }));
+      let apis = out.items || [];
+      if (p.exactName) apis = apis.filter((a) => a.name === p.exactName);
+      else if (p.nameContains) apis = apis.filter((a) => ci(a.name, p.nameContains));
+      return { passed: apis.length > 0, detail: apis.length + ' matching API Gateway REST API(s)' };
+    }
+    case 'api_gateway_deployment_exists': {
+      const out = await clients.apigw.send(new GetRestApisCommand({ limit: 500 }));
+      let apis = out.items || [];
+      if (p.exactName) apis = apis.filter((a) => a.name === p.exactName);
+      else if (p.nameContains) apis = apis.filter((a) => ci(a.name, p.nameContains));
+      for (const api of apis) {
+        try {
+          const st = await clients.apigw.send(new GetStagesCommand({ restApiId: api.id }));
+          if ((st.item || []).length > 0) return { passed: true, detail: 'API ' + api.name + ' has a deployed stage' };
+        } catch (e) { /* next api */ }
+      }
+      return { passed: false, detail: apis.length ? 'API exists but has no deployed stage' : 'No matching API Gateway REST API' };
+    }
+    case 'iam_role_exists': {
+      const out = await clients.iam.send(new ListRolesCommand({ MaxItems: 500 }));
+      const allRoles = (out.Roles || []).map((r) => r.RoleName);
+      let candidates = allRoles;
+      if (p.exactName) candidates = allRoles.filter((n) => n === p.exactName);
+      else if (p.nameContains) candidates = allRoles.filter((n) => ci(n, p.nameContains));
+      if (p.serviceAccess) {
+        const pool = candidates.length ? candidates : allRoles;
+        for (const role of pool) {
+          if (await roleGrantsService(clients.iam, role, p.serviceAccess)) {
+            return { passed: true, detail: 'Role ' + role + ' grants ' + p.serviceAccess + ' access' };
+          }
+        }
+        return { passed: false, detail: 'No IAM role found granting ' + p.serviceAccess + ' access' };
+      }
+      return { passed: candidates.length > 0, detail: candidates.length + ' matching IAM role(s)' };
+    }
+    case 'bedrock_agent_exists': {
+      try {
+        const out = await clients.bedrockagent.send(new ListAgentsCommand({ maxResults: 100 }));
+        let agents = out.agentSummaries || [];
+        if (p.nameContains) agents = agents.filter((a) => ci(a.agentName, p.nameContains));
+        return { passed: agents.length > 0, detail: agents.length + ' Bedrock agent(s)' };
+      } catch (e) {
+        return { passed: false, detail: 'Could not list Bedrock agents: ' + (e.message || e) };
+      }
+    }
     case 's3_bucket_exists': {
       const out = await clients.s3.send(new ListBucketsCommand({}));
       let names = (out.Buckets || []).map((b) => b.Name);
@@ -783,8 +1347,43 @@ async function runOneCheck(clients, check) {
       if (p.nameContains) stacks = stacks.filter((n) => ci(n, p.nameContains));
       return { passed: stacks.length > 0, detail: stacks.length + ' completed stack(s)' };
     }
+    case 'sagemaker_endpoint_exists': {
+      const out = await clients.sagemaker.send(new ListEndpointsCommand({ MaxResults: 100 }));
+      let eps = out.Endpoints || [];
+      if (p.nameContains) eps = eps.filter((e) => ci(e.EndpointName, p.nameContains));
+      if (p.status) eps = eps.filter((e) => e.EndpointStatus === p.status);
+      return { passed: eps.length > 0, detail: eps.length + ' SageMaker endpoint(s)' };
+    }
+    case 'sagemaker_model_exists': {
+      const out = await clients.sagemaker.send(new ListModelsCommand({ MaxResults: 100 }));
+      let models = out.Models || [];
+      if (p.nameContains) models = models.filter((m) => ci(m.ModelName, p.nameContains));
+      return { passed: models.length > 0, detail: models.length + ' SageMaker model(s)' };
+    }
+    case 'sagemaker_training_job_completed': {
+      const out = await clients.sagemaker.send(new ListTrainingJobsCommand({ MaxResults: 100, StatusEquals: 'Completed' }));
+      let jobs = out.TrainingJobSummaries || [];
+      if (p.nameContains) jobs = jobs.filter((j) => ci(j.TrainingJobName, p.nameContains));
+      return { passed: jobs.length > 0, detail: jobs.length + ' completed training job(s)' };
+    }
+    case 'cloudwatch_alarm_exists': {
+      const out = await clients.cw.send(new DescribeAlarmsCommand({ MaxRecords: 100 }));
+      let alarms = [...(out.MetricAlarms || []), ...(out.CompositeAlarms || [])];
+      if (p.nameContains) alarms = alarms.filter((a) => ci(a.AlarmName, p.nameContains));
+      return { passed: alarms.length > 0, detail: alarms.length + ' CloudWatch alarm(s)' };
+    }
+    case 'cloudwatch_dashboard_exists': {
+      const out = await clients.cw.send(new ListDashboardsCommand({}));
+      let d = out.DashboardEntries || [];
+      if (p.nameContains) d = d.filter((x) => ci(x.DashboardName, p.nameContains));
+      return { passed: d.length > 0, detail: d.length + ' CloudWatch dashboard(s)' };
+    }
+    case 'resource_exists':
+      return await genericResourceCheck(clients, check);
     default:
-      return { passed: false, detail: 'Unsupported check type "' + check.type + '" — needs manual review', manual: true };
+      // Unknown type → best-effort via the Resource Groups Tagging API so it
+      // still returns a real pass/fail instead of "[MANUAL]".
+      return await genericResourceCheck(clients, check);
   }
 }
 
@@ -1041,7 +1640,10 @@ exports.handler = async (event) => {
         });
       }
 
-      const services = filterAndExpandServices(result.services || []);
+      const docText = document + ' ' + (prompt || '');
+      const grounded = groundServices(result.services || [], docText);
+      const services = filterAndExpandServices(grounded, docText);
+      const allowIamUsers = requiresIamUserManagement(docText);
       if (services.length === 0) {
         return response(400, {
           error: 'AI did not identify any usable AWS services for this lab.',
@@ -1051,7 +1653,7 @@ exports.handler = async (event) => {
 
       let attached;
       try {
-        attached = await attachServicesPolicy(sandboxAccountId, id, services);
+        attached = await attachServicesPolicy(sandboxAccountId, id, services, { allowIamUsers });
       } catch (err) {
         return response(403, {
           error: 'Failed to attach IAM policy. Tried ' + PERMS_DEPLOYER_ROLE_NAME +
